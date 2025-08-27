@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Contribution extends Model
+{
+    protected $fillable = [
+        'member_id',
+        'amount',
+        'contribution_date',
+        'payment_method',
+        'transaction_id',
+        'status',
+    ];
+
+    public function member()
+    {
+        return $this->belongsTo(Member::class, 'member_id');
+    }
+}
