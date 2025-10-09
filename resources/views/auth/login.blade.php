@@ -26,19 +26,19 @@
                 <form method="POST" action="{{ route('login') }}" class="auth-form">
                     @csrf
                     
-                    <!-- Email Input -->
+                    <!-- Username or Email Input -->
                     <div class="mb-4">
-                        <label for="email" class="form-label">Email Address</label>
+                        <label for="login" class="form-label">Username or Email</label>
                         <div class="input-group">
                             <span class="input-group-text">
-                                <i class="fas fa-envelope"></i>
+                                <i class="fas fa-user"></i>
                             </span>
-                            <input id="email" type="email" 
-                                   class="form-control @error('email') is-invalid @enderror" 
-                                   name="email" value="{{ old('email') }}" 
-                                   placeholder="name@example.com" required autocomplete="email" autofocus>
+                            <input id="login" type="text" 
+                                   class="form-control @error('login') is-invalid @enderror" 
+                                   name="login" value="{{ old('login') }}" 
+                                   placeholder="Username or Email" required autofocus>
                         </div>
-                        @error('email')
+                        @error('login')
                             <div class="invalid-feedback d-block">
                                 {{ $message }}
                             </div>
@@ -88,19 +88,6 @@
                             Login <i class="fas fa-arrow-right ms-2"></i>
                         </button>
                     </div>
-                    
-                    <!-- Social Login (Optional) -->
-                    <!-- <div class="text-center mb-4">
-                        <p class="text-muted divider">or continue with</p>
-                        <div class="d-flex justify-content-center gap-3">
-                            <a href="#" class="btn btn-outline-primary rounded-circle">
-                                <i class="fab fa-google"></i>
-                            </a>
-                            <a href="#" class="btn btn-outline-primary rounded-circle">
-                                <i class="fab fa-facebook-f"></i>
-                            </a>
-                        </div>
-                    </div> -->
                     
                     <!-- Registration Link -->
                     <div class="text-center">

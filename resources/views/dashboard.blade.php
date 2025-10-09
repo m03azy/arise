@@ -3,14 +3,6 @@
 @section('content')
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
     <h1 class="h2">Dashboard Overview</h1>
-    <div class="btn-toolbar mb-2 mb-md-0">
-        <div class="btn-group me-2">
-            <button type="button" class="btn btn-sm btn-outline-secondary">Export</button>
-        </div>
-        <button type="button" class="btn btn-sm btn-primary">
-            <i class="fas fa-plus me-1"></i> New Contribution
-        </button>
-    </div>
 </div>
 
 <!-- Stats Cards -->
@@ -27,9 +19,6 @@
                         <i class="fas fa-users text-primary fa-2x"></i>
                     </div>
                 </div>
-                <p class="card-text text-success small mt-2">
-                    <i class="fas fa-arrow-up me-1"></i> 5.2% from last month
-                </p>
             </div>
         </div>
     </div>
@@ -46,14 +35,48 @@
                         <i class="fas fa-hand-holding-dollar text-success fa-2x"></i>
                     </div>
                 </div>
-                <p class="card-text text-success small mt-2">
-                    <i class="fas fa-arrow-up me-1"></i> 3.8% from last month
-                </p>
             </div>
         </div>
     </div>
     
-    <!-- Add 2 more stat cards if needed -->
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2 text-muted">Total Loans</h6>
+                        <h3 class="card-title">TSH {{ number_format($totalLoans ?? 0) }}</h3>
+                    </div>
+                    <div class="bg-warning bg-opacity-10 p-3 rounded">
+                        <i class="fas fa-money-bill-wave text-warning fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> 
+
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2 text-muted">Total Penalties</h6>
+                        <h3 class="card-title">TSH {{ number_format($totalPenalties ?? 0) }}</h3>
+                    </div>
+                    <div class="bg-danger bg-opacity-10 p-3 rounded">
+                        <i class="fas fa-exclamation-triangle text-danger fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Link to Transactions Page -->
+<div class="mb-4">
+    <a href="{{ route('transactions.index') }}" class="btn btn-primary">
+        View All Transactions
+    </a>
 </div>
 
 <!-- Charts Row -->
@@ -124,7 +147,7 @@
     </div>
     <div class="card-body">
         <div class="table-responsive">
-            <table class="table table-hover table-sm">
+            <table class="table table-hover table-sm align-middle">
                 <thead>
                     <tr>
                         <th>Member ID</th>
@@ -161,14 +184,14 @@
                         </td>
                         <td>
                             <div class="btn-group btn-group-sm" role="group">
-                                <button class="btn btn-outline-primary" 
+                                <a href="{{ route('members.show', $member->id) }}" class="btn btn-outline-primary" 
                                         data-bs-toggle="tooltip" title="View">
                                     <i class="fas fa-eye"></i>
-                                </button>
-                                <button class="btn btn-outline-secondary"
+                                </a>
+                                <a href="{{ route('members.edit', $member->id) }}" class="btn btn-outline-secondary"
                                         data-bs-toggle="tooltip" title="Edit">
                                     <i class="fas fa-edit"></i>
-                                </button>
+                                </a>
                             </div>
                         </td>
                     </tr>

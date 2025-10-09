@@ -16,9 +16,9 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('phone');
-            $table->string('role');
+            $table->string('role')->default('member');
             $table->string('join_date');
-            $table->text('message');
+            // $table->text('message');
             $table->string('status')->default('active');
             $table->timestamps(); // Automatically adds created_at and updated_at
         });
