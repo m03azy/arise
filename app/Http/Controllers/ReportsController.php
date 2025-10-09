@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use PDF; // barryvdh/laravel-dompdf facade
 use App\Models\Transaction;
-use App\Models\member;
+use App\Models\member as Member;
 
 class ReportsController extends Controller
 {

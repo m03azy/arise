@@ -1,178 +1,116 @@
-@extends('layouts.app')
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+            {{ __('Member Management') }}
+        </h2>
+    </x-slot>
 
-@section('content')
-<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-    <h1 class="h2">Member Management</h1>
-    <div class="btn-toolbar mb-2 mb-md-0">
-        <div class="input-group me-2">
-            <input type="text" class="form-control" placeholder="Search members...">
-            <button class="btn btn-outline-secondary" type="button">
-                <i class="fas fa-search"></i>
-            </button>
-        </div>
-        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addMemberModal">
-            <i class="fas fa-user-plus me-1"></i> Add Member
-        </button>
-    </div>
-</div>
-
-<div class="card mb-4">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <h6 class="mb-0">All Members</h6>
-        <div class="dropdown">
-            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" 
-                    data-bs-toggle="dropdown">
-                <i class="fas fa-filter me-1"></i> Filter
-            </button>
-            <ul class="dropdown-menu dropdown-menu-end">
-                <li><a class="dropdown-item" href="#">Active Members</a></li>
-                <li><a class="dropdown-item" href="#">Inactive Members</a></li>
-                <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item" href="#">Reset Filters</a></li>
-            </ul>
-        </div>
-    </div>
-    
-    <div class="card-body">
-        <div class="table-responsive">
-            <table class="table table-hover" id="membersTable">
-                <thead>
-                    <tr>
-                        <th>Member ID</th>
-                        <th>Name</th>
-                        <th class="d-none d-md-table-cell">Phone</th>
-                        <th class="d-none d-sm-table-cell">Join Date</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($members as $member)
-                    <tr>
-                        <td>{{ $member->member_number }}</td>
-                        <td>
-                            <div class="d-flex align-items-center">
-                                <div class="avatar-sm me-3">
-                                    <span class="avatar-title bg-primary rounded-circle">
-                                        {{ substr($member->name, 0, 1) }}
-                                    </span>
-                                </div>
-                                <div>
-                                    <h6 class="mb-0">{{ $member->name }}</h6>
-                                    <small class="text-muted d-md-none">{{ $member->phone }}</small>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="d-none d-md-table-cell">{{ $member->phone }}</td>
-                        <td class="d-none d-sm-table-cell">{{ $member->join_date->format('d M Y') }}</td>
-                        <td>
-                            <span class="badge bg-{{ $member->status == 'active' ? 'success' : 'danger' }}">
-                                {{ ucfirst($member->status) }}
-                            </span>
-                        </td>
-                        <td>
-                            <div class="btn-group btn-group-sm" role="group">
-                                <a href="{{ route('members.show', $member->id) }}" 
-                                   class="btn btn-outline-primary" data-bs-toggle="tooltip" title="View">
-                                    <i class="fas fa-eye"></i>
-                                </a>
-                                <a href="{{ route('members.edit', $member->id) }}" 
-                                   class="btn btn-outline-secondary" data-bs-toggle="tooltip" title="Edit">
-                                    <i class="fas fa-edit"></i>
-                                </a>
-                                <form action="{{ route('members.destroy', $member->id) }}" method="POST">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-outline-danger" 
-                                            data-bs-toggle="tooltip" title="Delete">
-                                        <i class="fas fa-trash-alt"></i>
-                                    </button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-        
-        <div class="d-flex justify-content-between align-items-center mt-3">
-            <div class="text-muted">
-                Showing {{ $members->firstItem() }} to {{ $members->lastItem() }} of {{ $members->total() }} entries
-            </div>
-            <div>
-                {{ $members->links() }}
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Add Member Modal -->
-<div class="modal fade" id="addMemberModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title">Register New Member</h5>
-                <button type="button" class="btn-close btn-close-white" 
-                        data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <form method="POST" action="{{ route('members.store') }}">
-                @csrf
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label for="member_number" class="form-label">Member Number</label>
-                        <input type="text" class="form-control" id="member_number" 
-                               name="member_number" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="name" class="form-label">Full Name</label>
-                        <input type="text" class="form-control" id="name" 
-                               name="name" required>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label for="phone" class="form-label">Phone Number</label>
-                            <input type="tel" class="form-control" id="phone" 
-                                   name="phone" required>
+    <div class="py-12">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg mb-6">
+                <div class="p-6 text-gray-900 dark:text-gray-100">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h3 class="text-lg font-semibold">All Members</h3>
+                            <p class="text-gray-600 dark:text-gray-400">Manage your Arise family members</p>
                         </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="join_date" class="form-label">Join Date</label>
-                            <input type="date" class="form-control" id="join_date" 
-                                   name="join_date" required>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <div class="relative">
+                                <input type="text" placeholder="Search members..." 
+                                       class="pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-indigo-500 focus:border-indigo-500">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <button class="px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 focus:bg-indigo-700 active:bg-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800 transition ease-in-out duration-150">
+                                Add Member
+                            </button>
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" 
-                            data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save Member</button>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6 text-gray-900 dark:text-gray-100">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                            <thead class="bg-gray-50 dark:bg-gray-700">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Member ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider hidden md:table-cell">Phone</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider hidden sm:table-cell">Join Date</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                                @foreach($members as $member)
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100">
+                                        {{ $member->member_number }}
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10">
+                                                <div class="h-10 w-10 rounded-full bg-indigo-100 dark:bg-indigo-900 flex items-center justify-center">
+                                                    <span class="text-indigo-600 dark:text-indigo-400 font-semibold">
+                                                        {{ substr($member->name, 0, 1) }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ $member->name }}</div>
+                                                <div class="text-sm text-gray-500 dark:text-gray-400 md:hidden">{{ $member->phone }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 hidden md:table-cell">
+                                        {{ $member->phone }}
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 hidden sm:table-cell">
+                                        {{ $member->join_date->format('d M Y') }}
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-{{ $member->status == 'active' ? 'green' : 'red' }}-100 text-{{ $member->status == 'active' ? 'green' : 'red' }}-800 dark:bg-{{ $member->status == 'active' ? 'green' : 'red' }}-900 dark:text-{{ $member->status == 'active' ? 'green' : 'red' }}-400">
+                                            {{ ucfirst($member->status) }}
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                        <div class="flex space-x-2">
+                                            <a href="{{ route('members.show', $member->id) }}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 dark:hover:text-indigo-200">
+                                                View
+                                            </a>
+                                            <a href="{{ route('members.edit', $member->id) }}" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200">
+                                                Edit
+                                            </a>
+                                            <form action="{{ route('members.destroy', $member->id) }}" method="POST" class="inline">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-200">
+                                                    Delete
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="mt-4 flex items-center justify-between">
+                        <div class="text-sm text-gray-500 dark:text-gray-400">
+                            Showing {{ $members->firstItem() }} to {{ $members->lastItem() }} of {{ $members->total() }} entries
+                        </div>
+                        <div>
+                            {{ $members->links() }}
+                        </div>
+                    </div>
                 </div>
-            </form>
+            </div>
         </div>
     </div>
-</div>
-
-@push('scripts')
-<script>
-    // Initialize DataTable
-    $(document).ready(function() {
-        $('#membersTable').DataTable({
-            responsive: true,
-            dom: '<"top"f>rt<"bottom"lip><"clear">',
-            language: {
-                search: "_INPUT_",
-                searchPlaceholder: "Search members...",
-            },
-            columnDefs: [
-                { responsivePriority: 1, targets: 0 },
-                { responsivePriority: 2, targets: 1 },
-                { responsivePriority: 3, targets: -1 }
-            ]
-        });
-        
-        // Initialize tooltips
-        $('[data-bs-toggle="tooltip"]').tooltip();
-    });
-</script>
-@endpush
-@endsection
+</x-app-layout>

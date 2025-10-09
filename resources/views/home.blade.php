@@ -1,43 +1,48 @@
-@extends('layouts.app')
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+            {{ __('Welcome to Arise Family') }}
+        </h2>
+    </x-slot>
 
-@section('content')
-<div class="container py-5">
-    <div class="text-center mb-5">
-        <h1 class="display-4 fw-bold text-primary">Welcome Arise Family</h1>
-        <p class="lead text-secondary">Manage your members, contributions, and transactions efficiently.</p>
-    </div>
+    <div class="py-12">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold text-gray-900 dark:text-white">Welcome Arise Family</h1>
+                <p class="mt-4 text-lg text-gray-600 dark:text-gray-400">Manage your members, contributions, and transactions efficiently.</p>
+            </div>
 
-    <div class="row g-4">
-        <div class="col-md-4">
-            <div class="card shadow-sm border-0 rounded-3">
-                <div class="card-body text-center">
-                    <i class="fas fa-users fa-3x text-primary mb-3"></i>
-                    <h5 class="card-title fw-bold">Members</h5>
-                    <p class="card-text text-muted">View and manage all Arise members.</p>
-                    <a href="/members" class="btn btn-primary">Go to Members</a>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
+                    <div class="p-6 text-center">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Members</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-4">View and manage all Arise members.</p>
+                        <a href="/members" class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 focus:bg-indigo-700 active:bg-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800 transition ease-in-out duration-150">
+                            Go to Members
+                        </a>
+                    </div>
                 </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card shadow-sm border-0 rounded-3">
-                <div class="card-body text-center">
-                    <i class="fas fa-coins fa-3x text-primary mb-3"></i>
-                    <h5 class="card-title fw-bold">Contributions</h5>
-                    <p class="card-text text-muted">Track and manage member contributions.</p>
-                    <a href="/contributions" class="btn btn-primary">Go to Contributions</a>
+
+                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
+                    <div class="p-6 text-center">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Contributions</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-4">Track and manage member contributions.</p>
+                        <a href="/contributions" class="inline-flex items-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 focus:bg-green-700 active:bg-green-900 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800 transition ease-in-out duration-150">
+                            Go to Contributions
+                        </a>
+                    </div>
                 </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card shadow-sm border-0 rounded-3">
-                <div class="card-body text-center">
-                    <i class="fas fa-chart-line fa-3x text-primary mb-3"></i>
-                    <h5 class="card-title fw-bold">Reports</h5>
-                    <p class="card-text text-muted">View detailed reports and analytics.</p>
-                    <a href="/reports" class="btn btn-primary">Go to Reports</a>
+
+                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
+                    <div class="p-6 text-center">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Reports</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-4">View detailed reports and analytics.</p>
+                        <a href="/reports" class="inline-flex items-center px-4 py-2 bg-blue-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 focus:bg-blue-700 active:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800 transition ease-in-out duration-150">
+                            Go to Reports
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
-@endsection
+</x-app-layout>

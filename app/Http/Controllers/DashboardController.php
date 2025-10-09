@@ -37,6 +37,16 @@ class DashboardController extends Controller
         }
 
         // Pass the variables to the view
-        return view('dashboard', compact('recentMembers', 'recentTransactions', 'totalMembers', 'totalContributions', 'monthlyContributionsFull'));
+        $role = auth()->user()->role ?? 'user';
+
+        $viewVars = compact(
+            'recentMembers',
+            'recentTransactions',
+            'totalMembers',
+            'totalContributions',
+            'monthlyContributionsFull'
+        );
+
+        return view('dashboard', $viewVars);
     }
 }

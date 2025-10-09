@@ -1,0 +1,8 @@
+- [x] Update dashboard route to use DashboardController@index
+- [x] Add resource routes for members (create, store, show, edit, update, destroy)
+- [x] Add route for contributions.index
+- [x] Add route for transactions.index
+- [x] Add routes for reports.index and reports.export
+- [x] Fix MemberController index method to return 'members.index' view
+- [x] Fix navigation link from 'member.show' to 'members.index'
+- [x] Optionally add contributions link to navigation

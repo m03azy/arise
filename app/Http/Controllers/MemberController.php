@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\member;
+use App\Models\member as Member;
 use Illuminate\Http\Request;
 
 class MemberController extends Controller
@@ -10,7 +10,7 @@ class MemberController extends Controller
     public function index()
     {
         $members = Member::latest()->paginate(10);
-        return view('index', compact('members'));
+        return view('members.index', compact('members'));
     }
 
     public function create()

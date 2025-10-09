@@ -1,123 +1,47 @@
-@extends('layouts.auth')
+<x-guest-layout>
+    <!-- Session Status -->
+    <x-auth-session-status class="mb-4" :status="session('status')" />
 
-@section('content')
-<div class="auth-container">
-    <div class="row g-0 min-vh-100">
-        <!-- Left Panel (Illustration) - Hidden on mobile -->
-        <div class="col-lg-6 d-none d-lg-block">
-            <div class="auth-illustration h-100 d-flex align-items-center justify-content-center bg-primary">
-                <div class="text-center text-white p-5">
-                    <h1 class="display-5 fw-bold mb-4">Arise family</h1>
-                    <p class="lead">Efficiently manage member contributions and loans</p>
-                    <img src="{{ asset('images/auth-illustration.svg') }}" alt="Illustration" class="img-fluid mt-4">
-                </div>
-            </div>
-        </div>
-        
-        <!-- Right Panel (Form) -->
-        <div class="col-lg-6 d-flex align-items-center">
-            <div class="auth-form-container p-4 p-md-5 w-100">
-                <div class="text-center mb-5">
-                    <img src="{{ asset('images/logo.png') }}" alt="Logo" height="60">
-                    <h2 class="mt-3">Member Login</h2>
-                    <p class="text-muted">Enter your credentials to access your account</p>
-                </div>
-                
-                <form method="POST" action="{{ route('login') }}" class="auth-form">
-                    @csrf
-                    
-                    <!-- Username or Email Input -->
-                    <div class="mb-4">
-                        <label for="login" class="form-label">Username or Email</label>
-                        <div class="input-group">
-                            <span class="input-group-text">
-                                <i class="fas fa-user"></i>
-                            </span>
-                            <input id="login" type="text" 
-                                   class="form-control @error('login') is-invalid @enderror" 
-                                   name="login" value="{{ old('login') }}" 
-                                   placeholder="Username or Email" required autofocus>
-                        </div>
-                        @error('login')
-                            <div class="invalid-feedback d-block">
-                                {{ $message }}
-                            </div>
-                        @enderror
-                    </div>
-                    
-                    <!-- Password Input -->
-                    <div class="mb-4">
-                        <div class="d-flex justify-content-between">
-                            <label for="password" class="form-label">Password</label>
-                            @if (Route::has('password.request'))
-                                <a href="{{ route('password.request') }}" class="text-primary small">Forgot password?</a>
-                            @endif
-                        </div>
-                        <div class="input-group">
-                            <span class="input-group-text">
-                                <i class="fas fa-lock"></i>
-                            </span>
-                            <input id="password" type="password" 
-                                   class="form-control @error('password') is-invalid @enderror" 
-                                   name="password" placeholder="••••••••" required autocomplete="current-password">
-                            <button class="btn btn-outline-secondary toggle-password" type="button">
-                                <i class="fas fa-eye"></i>
-                            </button>
-                        </div>
-                        @error('password')
-                            <div class="invalid-feedback d-block">
-                                {{ $message }}
-                            </div>
-                        @enderror
-                    </div>
-                    
-                    <!-- Remember Me -->
-                    <div class="mb-4">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="remember" 
-                                   id="remember" {{ old('remember') ? 'checked' : '' }}>
-                            <label class="form-check-label" for="remember">
-                                Remember me
-                            </label>
-                        </div>
-                    </div>
-                    
-                    <!-- Submit Button -->
-                    <div class="d-grid mb-4">
-                        <button type="submit" class="btn btn-primary btn-lg">
-                            Login <i class="fas fa-arrow-right ms-2"></i>
-                        </button>
-                    </div>
-                    
-                    <!-- Registration Link -->
-                    <div class="text-center">
-                        <p class="text-muted">Don't have an account? 
-                            <a href="{{ route('register') }}" class="text-primary">Register here</a>
-                        </p>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
+    <form method="POST" action="{{ route('login') }}">
+        @csrf
 
-@push('scripts')
-<script>
-    // Toggle password visibility
-    document.querySelectorAll('.toggle-password').forEach(button => {
-        button.addEventListener('click', function() {
-            const input = this.closest('.input-group').querySelector('input');
-            const icon = this.querySelector('i');
-            
-            if (input.type === 'password') {
-                input.type = 'text';
-                icon.classList.replace('fa-eye', 'fa-eye-slash');
-            } else {
-                input.type = 'password';
-                icon.classList.replace('fa-eye-slash', 'fa-eye');
-            }
-        });
-    });
-</script>
-@endpush
-@endsection
+        <!-- Email Address -->
+        <div>
+            <x-input-label for="email" :value="__('Email')" />
+            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
+            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        </div>
+
+        <!-- Password -->
+        <div class="mt-4">
+            <x-input-label for="password" :value="__('Password')" />
+
+            <x-text-input id="password" class="block mt-1 w-full"
+                            type="password"
+                            name="password"
+                            required autocomplete="current-password" />
+
+            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        </div>
+
+        <!-- Remember Me -->
+        <div class="block mt-4">
+            <label for="remember_me" class="inline-flex items-center">
+                <input id="remember_me" type="checkbox" class="rounded dark:bg-gray-900 border-gray-300 dark:border-gray-700 text-indigo-600 shadow-sm focus:ring-indigo-500 dark:focus:ring-indigo-600 dark:focus:ring-offset-gray-800" name="remember">
+                <span class="ms-2 text-sm text-gray-600 dark:text-gray-400">{{ __('Remember me') }}</span>
+            </label>
+        </div>
+
+        <div class="flex items-center justify-end mt-4">
+            @if (Route::has('password.request'))
+                <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800" href="{{ route('password.request') }}">
+                    {{ __('Forgot your password?') }}
+                </a>
+            @endif
+
+            <x-primary-button class="ms-3">
+                {{ __('Log in') }}
+            </x-primary-button>
+        </div>
+    </form>
+</x-guest-layout>
