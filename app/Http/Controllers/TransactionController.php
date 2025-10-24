@@ -34,6 +34,8 @@ class TransactionController extends Controller
     
     public function store(Request $request)
     {
+
+        // dd($request(amount));
         $validated = $request->validate([
             'member_id' => 'required|exists:members,id',
             'transaction_type' => 'required|in:contribution,withdrawal,loan_payment,dividend,fee',
@@ -43,6 +45,8 @@ class TransactionController extends Controller
             'description' => 'nullable|string|max:255',
             'transaction_date' => 'required|date'
         ]);
+
+        // dd($request($validated));
         
         // Get member's current balance
         $member = Member::find($request->member_id);

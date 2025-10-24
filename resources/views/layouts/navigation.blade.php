@@ -18,18 +18,29 @@
                 </div>
                 <div class="collapse navbar-collapse" id="navbarNav">
                     <ul class="navbar-nav ms-3">
+                        @if(in_array(auth()->user()->role, ['leader', 'top-leader', 'admin']))
                         <li class="nav-item">
                             <a class="nav-link" href="{{ route('members.index') }}">Members</a>
                         </li>
+                        @endif
+                        @if(in_array(auth()->user()->role, ['user', 'leader', 'top-leader', 'admin']))
                         <li class="nav-item">
                             <a class="nav-link" href="{{ route('contributions.index') }}">Contributions</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="{{ route('transactions.index') }}">Transactions</a>
                         </li>
+                        @endif
+                        @if(in_array(auth()->user()->role, ['top-leader', 'admin']))
                         <li class="nav-item">
                             <a class="nav-link" href="{{ route('reports.index') }}">Reports</a>
                         </li>
+                        @endif
+                        @if(auth()->user()->role === 'admin')
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('users.index') }}">Users</a>
+                        </li>
+                        @endif
                         <li class="nav-item">
                             <a class="nav-link" href="{{ route('profile.edit') }}">Profile</a>
                         </li>
@@ -53,10 +64,6 @@
                     </x-slot>
 
                     <x-slot name="content">
-                        <x-dropdown-link :href="route('profile.edit')">
-                            {{ __('Profile') }}
-                        </x-dropdown-link>
-
                         <!-- Authentication -->
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf

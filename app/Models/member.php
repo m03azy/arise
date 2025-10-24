@@ -22,6 +22,12 @@ class Member extends Model
     protected $casts = [
         'join_date' => 'date',
     ];
+
+    public function scopeActive($query)
+    {
+        return $query->where('status', 'active');
+    }
+
     public function getMember()
     {
         return $this->hasMany(Member::class);

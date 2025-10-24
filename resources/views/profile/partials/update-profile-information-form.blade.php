@@ -47,6 +47,12 @@
             @endif
         </div>
 
+        <div>
+            <x-input-label for="street" :value="__('Street')" />
+            <x-text-input id="street" name="street" type="text" class="mt-1 block w-full" :value="old('street', $user->street)" autocomplete="street" />
+            <x-input-error class="mt-2" :messages="$errors->get('street')" />
+        </div>
+
         <div class="flex items-center gap-4">
             <x-primary-button>{{ __('Save') }}</x-primary-button>
 

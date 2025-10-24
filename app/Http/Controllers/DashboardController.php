@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\member;
 use App\Models\Transaction;
+use App\Models\Loan;
+use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
@@ -37,7 +39,7 @@ class DashboardController extends Controller
         }
 
         // Pass the variables to the view
-        $role = auth()->user()->role ?? 'user';
+        $role = Auth::user()->role ?? 'user';
 
         $viewVars = compact(
             'recentMembers',
@@ -47,6 +49,19 @@ class DashboardController extends Controller
             'monthlyContributionsFull'
         );
 
-        return view('dashboard', $viewVars);
+        if ($role === 'user') {
+            $viewVars['recentLoans'] = Loan::where('user_id', auth()->id())->latest()->take(5)->get();
+        }
+
+        // Return different dashboard views based on role
+        $roleViews = [
+            'user' => 'dashboard.user',
+            'leader' => 'dashboard.leader',
+            'top-leader' => 'dashboard.top-leader',
+        ];
+
+        $view = $roleViews[$role] ?? 'dashboard';
+
+        return view($view, $viewVars);
     }
 }
