@@ -1,9 +1,18 @@
-# TODO List for Modernizing Login Page UI
+# Suggested Members Feature Implementation
 
-## Task: Make modern UI in login page with two-sided layout
+## Completed Tasks
+- [x] Create migration to add 'church' and 'location' columns to members table
+- [x] Create migration for suggested_members table with: name, phone, church, location, status (suggested/confirmed), added_by (leader), confirmed_by (top-leader)
+- [x] Update Member model fillable to include church and location
+- [x] Create SuggestedMember model
+- [x] Create SuggestedMemberController with methods: create/store (for leaders), index/confirm (for top-leaders)
+- [x] Add routes for suggested members with proper middleware
+- [x] Create views: create form for leaders, index/confirm for top-leaders
+- [x] Update leader dashboard to include link to add suggested member
+- [x] Update top-leader dashboard to show pending suggested members count and link to manage them
+- [x] Run php artisan migrate
 
-### Steps:
-1. [x] Update `resources/views/layouts/guest.blade.php` to implement split-screen layout: left side with welcome content (logo, title, description), right side for login form. Ensure responsive design that stacks on mobile.
-2. [x] Update `resources/views/auth/login.blade.php` to add modern styling: include icons for inputs, improve spacing, and style the button.
-3. [x] Test the updated login page: Start the Laravel server if needed, navigate to the login page, and verify the UI on desktop and mobile views.
-4. [x] Update TODO.md to mark completion.
+## Testing & Verification
+- [x] Test adding suggested members as leader
+- [x] Test confirming as top-leader
+- [x] Verify users cannot access suggested members routes

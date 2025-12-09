@@ -25,7 +25,32 @@ class User extends Authenticatable
         'phone',
         'dob',
         'address',
+        'region',
     ];
+
+    /**
+     * Get the members managed by this user (for leaders).
+     */
+    public function members()
+    {
+        return $this->hasMany(member::class, 'leader_id');
+    }
+
+    /**
+     * Check if user is a leader.
+     */
+    public function isLeader()
+    {
+        return $this->role === 'leader';
+    }
+
+    /**
+     * Check if user is a top-leader.
+     */
+    public function isTopLeader()
+    {
+        return in_array($this->role, ['top-leader', 'admin']);
+    }
 
     /**
      * The attributes that should be hidden for serialization.

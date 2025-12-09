@@ -14,11 +14,30 @@ class Member extends Model
     protected $fillable = [
         'name',
         'phone',
+        'church',
+        'location',
         'role',
         'join_date',
         // 'message',
         'status',
+        'leader_id',
     ];
+
+    /**
+     * Get the leader managing this member.
+     */
+    public function leader()
+    {
+        return $this->belongsTo(User::class, 'leader_id');
+    }
+
+    /**
+     * Scope to filter members by leader.
+     */
+    public function scopeForLeader($query, $leaderId)
+    {
+        return $query->where('leader_id', $leaderId);
+    }
     protected $casts = [
         'join_date' => 'date',
     ];

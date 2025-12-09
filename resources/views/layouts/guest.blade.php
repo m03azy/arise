@@ -14,22 +14,30 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans text-gray-900 antialiased">
+    <body class="font-sans text-gray-100 antialiased bg-amu-bg">
         <div class="min-h-screen flex">
-            <!-- Left Side: Welcome Content (Hidden on mobile) -->
-            <div class="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-blue-500 to-purple-600 items-center justify-center p-8">
-                <div class="text-center text-white">
-                    <a href="/">
-                        <x-application-logo class="w-32 h-32 mx-auto mb-4 fill-current" />
-                    </a>
-                    <h1 class="text-4xl font-bold mb-4">Welcome Back</h1>
-                    <p class="text-lg">Sign in to your account to continue.</p>
+            <!-- Left Side: Image/Brand -->
+            <div class="hidden lg:flex lg:w-1/2 relative overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" class="absolute inset-0 w-full h-full object-cover" alt="Background">
+                <div class="absolute inset-0 bg-amu-bg/40 backdrop-blur-[2px]"></div>
+                <div class="relative z-10 p-12 flex flex-col justify-between h-full text-white">
+                    <div>
+                        <x-application-logo class="w-16 h-16 fill-current" />
+                    </div>
+                    <div>
+                        <h1 class="text-5xl font-bold mb-6 font-display leading-tight">Capturing Moments,<br>Creating Memories</h1>
+                        <div class="flex space-x-2">
+                            <div class="w-8 h-1 bg-white rounded-full"></div>
+                            <div class="w-2 h-1 bg-white/50 rounded-full"></div>
+                            <div class="w-2 h-1 bg-white/50 rounded-full"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <!-- Right Side: Login Form -->
-            <div class="w-full lg:w-1/2 flex items-center justify-center p-8 bg-gray-100 dark:bg-gray-900">
-                <div class="w-full max-w-md px-6 py-4 bg-white dark:bg-gray-800 shadow-md overflow-hidden rounded-lg">
+            <!-- Right Side: Form -->
+            <div class="w-full lg:w-1/2 flex items-center justify-center p-8 bg-amu-bg">
+                <div class="w-full max-w-md">
                     {{ $slot }}
                 </div>
             </div>

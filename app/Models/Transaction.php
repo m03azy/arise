@@ -30,7 +30,7 @@ class Transaction extends Model
     
     public function member(): BelongsTo
     {
-        return $this->belongsTo(Member::class);
+        return $this->belongsTo(member::class);
     }
     
     public function recorder(): BelongsTo
