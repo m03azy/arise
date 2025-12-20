@@ -14,10 +14,33 @@ class LoanController extends Controller
     public function index()
     {
         $user = auth()->user();
-        $loans = Loan::where('user_id', $user->id)
-            ->with(['leaderApprover', 'approver', 'disburser'])
-            ->latest()
-            ->get();
+        
+        // If user is just a member, show only their loans
+        if ($user->role === 'user') {
+            $loans = Loan::where('user_id', $user->id)
+                ->with(['leaderApprover', 'approver', 'disburser'])
+                ->latest()
+                ->get();
+        } else {
+            // For leaders, treasurers, admins
+            $query = Loan::with(['user', 'leaderApprover', 'approver', 'disburser']);
+
+            // Regional Treasurer Filtering
+            if ($user->role === 'regional-treasurer' && $user->region) {
+                $query->whereHas('user', function($q) use ($user) {
+                    $q->where('region', $user->region);
+                });
+            }
+            // Leader Filtering (only their members' loans)
+            elseif ($user->role === 'leader') {
+                $query->whereHas('user.member', function($q) use ($user) {
+                    $q->where('leader_id', $user->id);
+                });
+            }
+
+            $loans = $query->latest()->get();
+        }
+
         return view('loans.index', compact('loans'));
     }
 
@@ -134,12 +157,26 @@ class LoanController extends Controller
         // Top-leaders see pending_top_leader_review
         if ($user->role === 'leader') {
             $loans = Loan::where('status', 'pending_leader_review')
+                ->whereHas('user.member', function($q) use ($user) {
+                    $q->where('leader_id', $user->id);
+                })
                 ->with('user')
                 ->oldest()
                 ->get();
         } else {
-            $loans = Loan::where('status', 'pending_top_leader_review')
-                ->with(['user', 'leaderApprover'])
+            $loans = Loan::where('status', 'pending_top_leader_review');
+            
+            // Filter by selected region for top leaders if applicable
+            $selectedRegion = session('selected_region');
+            if ($selectedRegion) {
+                $loans->whereHas('user.member', function($q) use ($selectedRegion) {
+                    $q->whereHas('leader', function($query) use ($selectedRegion) {
+                        $query->where('region', $selectedRegion);
+                    });
+                });
+            }
+
+            $loans = $loans->with(['user', 'leaderApprover'])
                 ->oldest()
                 ->get();
         }
@@ -149,6 +186,21 @@ class LoanController extends Controller
 
     public function markAsPaid(Request $request, Loan $loan)
     {
+        $user = auth()->user();
+
+        // Check permissions
+        $allowedRoles = ['top-leader', 'admin', 'treasurer', 'regional-treasurer'];
+        if (!in_array($user->role, $allowedRoles)) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        // Regional Treasurer check
+        if ($user->role === 'regional-treasurer') {
+            if ($loan->user->region !== $user->region) {
+                abort(403, 'You can only disburse loans for your region.');
+            }
+        }
+
         // Check if loan is approved
         if (!$loan->isApproved()) {
             return redirect()->back()->with('error', 'Only approved loans can be marked as disbursed.');

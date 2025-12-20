@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use PDF; // barryvdh/laravel-dompdf facade
 use App\Models\Transaction;
-use App\Models\member as Member;
+use App\Models\Member;
 
 class ReportsController extends Controller
 {
@@ -40,12 +40,20 @@ class ReportsController extends Controller
     }
 
     // Retrieve filtered transactions
-    $transactions = \App\Models\Transaction::with('member')
-        ->where('created_at', '>=', $startDate)
-        ->latest()
-        ->get();
+    $query = \App\Models\Transaction::with('member')
+        ->where('created_at', '>=', $startDate);
 
-    $members = \App\Models\member::all();
+    // Filter by region if user is regional-treasurer
+    $user = auth()->user();
+    if ($user->role === 'regional-treasurer' && $user->region) {
+        $query->whereHas('member.leader', function($q) use ($user) {
+            $q->where('region', $user->region);
+        });
+    }
+
+    $transactions = $query->latest()->get();
+
+    $members = \App\Models\Member::all();
 
     // Load view and pass data including period
     $pdf = \PDF::loadView('reports.export', compact('transactions', 'members', 'period'));

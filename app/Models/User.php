@@ -26,6 +26,7 @@ class User extends Authenticatable
         'dob',
         'address',
         'region',
+        'profile_picture',
     ];
 
     /**
@@ -33,7 +34,15 @@ class User extends Authenticatable
      */
     public function members()
     {
-        return $this->hasMany(member::class, 'leader_id');
+        return $this->hasMany(Member::class, 'leader_id');
+    }
+
+    /**
+     * Get the member profile associated with this user.
+     */
+    public function member()
+    {
+        return $this->hasOne(Member::class, 'phone', 'phone');
     }
 
     /**

@@ -12,6 +12,15 @@
                     <h1 class="text-3xl font-bold text-crextio-text font-display">Contributions</h1>
                     <p class="text-gray-600 mt-1">Track and manage all member contributions</p>
                 </div>
+                
+                @if(auth()->user()->role !== 'user')
+                <a href="{{ route('contributions.create') }}" class="px-6 py-3 bg-crextio-accent hover:bg-yellow-500 text-gray-900 font-bold rounded-lg transition-all duration-300 shadow-soft hover:shadow-md flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                    </svg>
+                    Record Contribution
+                </a>
+                @endif
 
             </div>
 
@@ -60,6 +69,7 @@
                                     <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">ID</th>
                                     <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Member</th>
                                     <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Amount</th>
+                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Type</th>
                                     <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Date</th>
                                     <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Payment Method</th>
                                     <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Status</th>
@@ -83,6 +93,11 @@
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <span class="text-sm font-semibold text-gray-900">TZS {{ number_format($contribution->amount) }}</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 py-1 text-xs font-bold rounded-md {{ $contribution->contribution_type === 'share' ? 'bg-indigo-100 text-indigo-700' : 'bg-orange-100 text-orange-700' }}">
+                                            {{ ucfirst($contribution->contribution_type ?? 'Social') }}
+                                        </span>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <span class="text-sm text-gray-600">{{ $contribution->created_at->format('d M Y') }}</span>

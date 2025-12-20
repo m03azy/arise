@@ -3,12 +3,31 @@
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
             {{ __('Top-Leader Dashboard') }}
         </h2>
-        <div class="py-10">
+    </x-slot>
+
+    <div class="py-10">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-1">
             <!-- Welcome Header -->
-            <div class="mb-8 animate-fade-in">
-                <h1 class="text-3xl font-bold text-crextio-text font-display">Welcome back, {{ Auth::user()->name }}!</h1>
-                <p class="text-gray-600 mt-1">Here's a comprehensive overview of your organization</p>
+            <div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 animate-fade-in">
+                <div>
+                    <h1 class="text-3xl font-bold text-crextio-text font-display">Welcome back, {{ Auth::user()->name }}!</h1>
+                    <p class="text-gray-600 mt-1">Here's a comprehensive overview of your organization</p>
+                </div>
+                
+                <div class="flex flex-wrap gap-3">
+                    <a href="{{ route('contributions.create', ['contribution_type' => 'social']) }}" class="px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold rounded-lg transition-all shadow-sm flex items-center">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        Record Social
+                    </a>
+                    <a href="{{ route('contributions.create', ['contribution_type' => 'share']) }}" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-lg transition-all shadow-sm flex items-center">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        Record Share
+                    </a>
+                </div>
             </div>
 
             <!-- Key Metrics Grid - Row 1 -->
@@ -371,140 +390,143 @@
                     @endforelse
                 </div>
             </div>
-        </div>
     </div>
 
     @push('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script>
-        // Monthly Contributions Chart
-        const ctx = document.getElementById('monthlyChart').getContext('2d');
-        const monthlyData = @json($monthlyContributionsFull);
-        const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        const data = Object.values(monthlyData);
+        document.addEventListener('DOMContentLoaded', function() {
+            // Monthly Contributions Chart
+            const monthlyCtx = document.getElementById('monthlyChart');
+            if (monthlyCtx) {
+                const monthlyData = @json($monthlyContributionsFull);
+                const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                const data = Object.values(monthlyData);
 
-        new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: 'Monthly Contributions (TZS)',
-                    data: data,
-                    borderColor: '#FCD34D',
-                    backgroundColor: 'rgba(252, 211, 77, 0.1)',
-                    tension: 0.4,
-                    fill: true,
-                    pointBackgroundColor: '#FCD34D',
-                    pointBorderColor: '#fff',
-                    pointBorderWidth: 2,
-                    pointRadius: 4,
-                    pointHoverRadius: 6
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
+                new Chart(monthlyCtx.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Monthly Contributions (TZS)',
+                            data: data,
+                            borderColor: '#FCD34D',
+                            backgroundColor: 'rgba(252, 211, 77, 0.1)',
+                            tension: 0.4,
+                            fill: true,
+                            pointBackgroundColor: '#FCD34D',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        }]
                     },
-                    tooltip: {
-                        backgroundColor: '#1F2937',
-                        padding: 12,
-                        titleColor: '#F9FAFB',
-                        bodyColor: '#F9FAFB',
-                        borderColor: '#FCD34D',
-                        borderWidth: 1,
-                        callbacks: {
-                            label: function(context) {
-                                return 'TZS ' + context.parsed.y.toLocaleString();
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                backgroundColor: '#1F2937',
+                                padding: 12,
+                                titleColor: '#F9FAFB',
+                                bodyColor: '#F9FAFB',
+                                borderColor: '#FCD34D',
+                                borderWidth: 1,
+                                callbacks: {
+                                    label: function(context) {
+                                        return 'TZS ' + context.parsed.y.toLocaleString();
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: '#F3F4F6'
+                                },
+                                ticks: {
+                                    callback: function(value) {
+                                        return 'TZS ' + value.toLocaleString();
+                                    },
+                                    color: '#6B7280'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    color: '#6B7280'
+                                }
                             }
                         }
                     }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        grid: {
-                            color: '#F3F4F6'
-                        },
-                        ticks: {
-                            callback: function(value) {
-                                return 'TZS ' + value.toLocaleString();
-                            },
-                            color: '#6B7280'
-                        }
-                    },
-                    x: {
-                        grid: {
-                            display: false
-                        },
-                        ticks: {
-                            color: '#6B7280'
-                        }
-                    }
-                }
+                });
             }
-        });
 
-        // Member Growth Chart
-        const ctx2 = document.getElementById('memberGrowthChart').getContext('2d');
-        const memberGrowthData = @json($monthlyMemberGrowth);
-        const growthData = Object.values(memberGrowthData);
+            // Member Growth Chart
+            const growthCtx = document.getElementById('memberGrowthChart');
+            if (growthCtx) {
+                const memberGrowthData = @json($monthlyMemberGrowth);
+                const growthData = Object.values(memberGrowthData);
+                const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-        new Chart(ctx2, {
-            type: 'bar',
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: 'New Members',
-                    data: growthData,
-                    backgroundColor: '#3B82F6',
-                    borderRadius: 8,
-                    barThickness: 30
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
+                new Chart(growthCtx.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'New Members',
+                            data: growthData,
+                            backgroundColor: '#3B82F6',
+                            borderRadius: 8,
+                            barThickness: 30
+                        }]
                     },
-                    tooltip: {
-                        backgroundColor: '#1F2937',
-                        padding: 12,
-                        titleColor: '#F9FAFB',
-                        bodyColor: '#F9FAFB',
-                        borderColor: '#3B82F6',
-                        borderWidth: 1
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        grid: {
-                            color: '#F3F4F6'
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                backgroundColor: '#1F2937',
+                                padding: 12,
+                                titleColor: '#F9FAFB',
+                                bodyColor: '#F9FAFB',
+                                borderColor: '#3B82F6',
+                                borderWidth: 1
+                            }
                         },
-                        ticks: {
-                            stepSize: 1,
-                            color: '#6B7280'
-                        }
-                    },
-                    x: {
-                        grid: {
-                            display: false
-                        },
-                        ticks: {
-                            color: '#6B7280'
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: '#F3F4F6'
+                                },
+                                ticks: {
+                                    stepSize: 1,
+                                    color: '#6B7280'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    color: '#6B7280'
+                                }
+                            }
                         }
                     }
-                }
+                });
             }
         });
     </script>
     @endpush
-    </x-slot>
-
-    
 </x-app-layout>

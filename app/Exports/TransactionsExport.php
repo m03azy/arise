@@ -11,7 +11,16 @@ class TransactionsExport implements FromCollection, WithHeadings, WithMapping
 {
     public function collection()
     {
-        return Transaction::with('member')->latest()->get();
+        $query = Transaction::with('member');
+        $user = auth()->user();
+
+        if ($user->role === 'regional-treasurer' && $user->region) {
+            $query->whereHas('member.leader', function($q) use ($user) {
+                $q->where('region', $user->region);
+            });
+        }
+
+        return $query->latest()->get();
     }
 
     public function headings(): array

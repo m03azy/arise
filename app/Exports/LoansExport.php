@@ -11,7 +11,16 @@ class LoansExport implements FromCollection, WithHeadings, WithMapping
 {
     public function collection()
     {
-        return Loan::with(['user', 'leaderApprover', 'approver', 'disburser'])->latest()->get();
+        $query = Loan::with(['user', 'leaderApprover', 'approver', 'disburser']);
+        $user = auth()->user();
+
+        if ($user->role === 'regional-treasurer' && $user->region) {
+            $query->whereHas('user', function($q) use ($user) {
+                $q->where('region', $user->region);
+            });
+        }
+
+        return $query->latest()->get();
     }
 
     public function headings(): array

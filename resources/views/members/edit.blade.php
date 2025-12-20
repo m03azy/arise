@@ -79,45 +79,61 @@
                         </div>
                     </div>
 
-                    <!-- Join Date -->
-                    <div>
-                        <label for="join_date" class="block text-sm font-medium text-gray-700 mb-2">
-                            Join Date <span class="text-red-500">*</span>
-                        </label>
-                        <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                </svg>
-                            </div>
-                            <input type="date" name="join_date" id="join_date" value="{{ old('join_date', $member->join_date) }}" required
-                                   class="pl-10 w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-crextio-accent focus:border-transparent transition-all @error('join_date') border-red-500 @enderror">
+                    <!-- Church and Location -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="church" class="block text-sm font-medium text-gray-700 mb-2">Church</label>
+                            <input type="text" name="church" id="church" value="{{ old('church', $member->church) }}"
+                                   class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-crextio-accent focus:border-transparent transition-all">
                         </div>
-                        @error('join_date')
-                            <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
+                        <div>
+                            <label for="location" class="block text-sm font-medium text-gray-700 mb-2">Location</label>
+                            <input type="text" name="location" id="location" value="{{ old('location', $member->location) }}"
+                                   class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-crextio-accent focus:border-transparent transition-all">
+                        </div>
                     </div>
 
-                    <!-- Action Buttons -->
-                    <div class="flex items-center justify-between pt-6 border-t border-gray-200">
-                        <form action="{{ route('members.destroy', $member->id) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete this member? This action cannot be undone.');">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="px-6 py-3 bg-red-100 hover:bg-red-200 text-red-700 font-medium rounded-lg transition-all duration-300">
-                                Delete Member
-                            </button>
-                        </form>
-
-                        <div class="flex items-center gap-4">
-                            <a href="{{ route('members.index') }}" class="px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-all duration-300">
-                                Cancel
-                            </a>
-                            <button type="submit" class="px-6 py-3 bg-crextio-accent hover:bg-yellow-500 text-gray-900 font-medium rounded-lg transition-all duration-300 shadow-soft hover:shadow-md">
-                                Update Member
-                            </button>
+                    <!-- Join Date and Status -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="join_date" class="block text-sm font-medium text-gray-700 mb-2">
+                                Join Date <span class="text-red-500">*</span>
+                            </label>
+                            <input type="date" name="join_date" id="join_date" value="{{ old('join_date', $member->join_date ? $member->join_date->format('Y-m-d') : '') }}" required
+                                   class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-crextio-accent focus:border-transparent transition-all">
                         </div>
+                        <div>
+                            <label for="status" class="block text-sm font-medium text-gray-700 mb-2">
+                                Status <span class="text-red-500">*</span>
+                            </label>
+                            <select name="status" id="status" required
+                                    class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-crextio-accent focus:border-transparent transition-all">
+                                <option value="active" {{ old('status', $member->status) == 'active' ? 'selected' : '' }}>Active</option>
+                                <option value="inactive" {{ old('status', $member->status) == 'inactive' ? 'selected' : '' }}>Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-end pt-6 border-t border-gray-200 gap-4">
+                        <a href="{{ route('members.index') }}" class="px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-all duration-300">
+                            Cancel
+                        </a>
+                        <button type="submit" class="px-6 py-3 bg-crextio-accent hover:bg-yellow-500 text-gray-900 font-medium rounded-lg transition-all duration-300 shadow-soft hover:shadow-md">
+                            Update Member
+                        </button>
                     </div>
                 </form>
+
+                <div class="mt-8 pt-8 border-t border-gray-100 flex justify-start">
+                    <form action="{{ route('members.destroy', $member->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this member? This action cannot be undone.');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="text-red-600 hover:text-red-900 text-sm font-medium flex items-center transition">
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            Delete Member Permanentely
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
     </div>

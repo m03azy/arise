@@ -219,7 +219,7 @@
                             </form>
                         </div>
                     </div>
-                @elseif(in_array(auth()->user()->role, ['top-leader', 'admin']) && $loan->isApproved() && !$loan->isPaid())
+                @elseif(in_array(auth()->user()->role, ['top-leader', 'admin', 'treasurer', 'regional-treasurer']) && $loan->isApproved() && !$loan->isPaid())
                     <!-- Mark as Paid Form -->
                     <div class="bg-white rounded-xl shadow-soft p-6 animate-slide-up" style="animation-delay: 0.3s;">
                         <h3 class="text-lg font-semibold text-gray-900 mb-4">Mark as Disbursed</h3>

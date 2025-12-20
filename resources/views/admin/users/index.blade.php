@@ -48,6 +48,10 @@
                     <p class="text-xs text-gray-600">Treasurers</p>
                     <p class="text-2xl font-bold text-yellow-600">{{ $userStats['treasurers'] }}</p>
                 </div>
+                <div class="bg-white rounded-lg shadow-soft p-4 animate-slide-up" style="animation-delay: 0.22s;">
+                    <p class="text-xs text-gray-600">Reg. Treasurers</p>
+                    <p class="text-2xl font-bold text-orange-600">{{ $userStats['regionalTreasurers'] }}</p>
+                </div>
                 <div class="bg-white rounded-lg shadow-soft p-4 animate-slide-up" style="animation-delay: 0.25s;">
                     <p class="text-xs text-gray-600">Members</p>
                     <p class="text-2xl font-bold text-gray-600">{{ $userStats['members'] }}</p>
@@ -67,6 +71,8 @@
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Current Role</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Region</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Assigned Leader</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Joined</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                             </tr>
@@ -98,44 +104,90 @@
                                         {{ $user->role === 'top-leader' ? 'bg-blue-100 text-blue-800' : '' }}
                                         {{ $user->role === 'leader' ? 'bg-green-100 text-green-800' : '' }}
                                         {{ $user->role === 'treasurer' ? 'bg-yellow-100 text-yellow-800' : '' }}
+                                        {{ $user->role === 'regional-treasurer' ? 'bg-orange-100 text-orange-800' : '' }}
                                         {{ $user->role === 'user' ? 'bg-gray-100 text-gray-800' : '' }}">
                                         {{ ucfirst(str_replace('-', ' ', $user->role)) }}
                                     </span>
                                 </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                    {{ $user->region ?? 'Global' }}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    @php
+                                        $member = $user->member;
+                                        $assignedLeader = $member ? $member->leader : null;
+                                    @endphp
+                                    @if($member)
+                                        @if($assignedLeader)
+                                            <div class="flex items-center">
+                                                <div class="h-6 w-6 rounded-full bg-green-100 flex items-center justify-center text-green-800 text-xs font-bold mr-2">
+                                                    {{ strtoupper(substr($assignedLeader->name, 0, 1)) }}
+                                                </div>
+                                                <span class="text-sm text-gray-900">{{ $assignedLeader->name }}</span>
+                                            </div>
+                                        @else
+                                            <form action="{{ route('members.assign-leader', $member) }}" method="POST" class="flex items-center gap-1">
+                                                @csrf
+                                                <select name="leader_id" required class="text-xs border-gray-300 rounded-md w-28">
+                                                    <option value="">Assign...</option>
+                                                    @foreach($leaders as $leader)
+                                                        <option value="{{ $leader->id }}">{{ $leader->name }}</option>
+                                                    @endforeach
+                                                </select>
+                                                <button type="submit" class="bg-amber-500 text-white px-2 py-1 rounded text-xs hover:bg-amber-600">Go</button>
+                                            </form>
+                                        @endif
+                                    @else
+                                        <span class="text-xs text-gray-400">No member profile</span>
+                                    @endif
+                                </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                     {{ $user->created_at->format('M d, Y') }}
                                 </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
-                                    <!-- Role Change Dropdown -->
-                                    <form action="{{ route('users.update-role', $user) }}" method="POST" class="inline-block">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                    <!-- Role & Region Change Form -->
+                                    <form action="{{ route('users.update-role', $user) }}" method="POST" class="flex flex-col space-y-2">
                                         @csrf
                                         @method('PATCH')
-                                        <select name="role" onchange="if(confirm('Change role for {{ $user->name }}?')) this.form.submit()" 
-                                                class="text-sm border-gray-300 rounded-md shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
-                                            <option value="">Change Role...</option>
-                                            <option value="user" {{ $user->role === 'user' ? 'selected' : '' }}>Member</option>
-                                            <option value="leader" {{ $user->role === 'leader' ? 'selected' : '' }}>Leader</option>
-                                            <option value="treasurer" {{ $user->role === 'treasurer' ? 'selected' : '' }}>Treasurer</option>
-                                            <option value="top-leader" {{ $user->role === 'top-leader' ? 'selected' : '' }}>Top Leader</option>
-                                            @if(auth()->user()->role === 'admin')
-                                            <option value="admin" {{ $user->role === 'admin' ? 'selected' : '' }}>Admin</option>
-                                            @endif
-                                        </select>
+                                        <div class="flex space-x-2">
+                                            <select name="role" class="text-xs border-gray-300 rounded-md shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 w-32">
+                                                <option value="user" {{ $user->role === 'user' ? 'selected' : '' }}>Member</option>
+                                                <option value="leader" {{ $user->role === 'leader' ? 'selected' : '' }}>Leader</option>
+                                                <option value="treasurer" {{ $user->role === 'treasurer' ? 'selected' : '' }}>Treasurer</option>
+                                                <option value="regional-treasurer" {{ $user->role === 'regional-treasurer' ? 'selected' : '' }}>Regional Treasurer</option>
+                                                <option value="top-leader" {{ $user->role === 'top-leader' ? 'selected' : '' }}>Top Leader</option>
+                                                @if(auth()->user()->role === 'admin')
+                                                <option value="admin" {{ $user->role === 'admin' ? 'selected' : '' }}>Admin</option>
+                                                @endif
+                                            </select>
+                                            
+                                            <select name="region" class="text-xs border-gray-300 rounded-md shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 w-32">
+                                                <option value="">Global</option>
+                                                @foreach($regions as $r)
+                                                    <option value="{{ $r->name }}" {{ $user->region === $r->name ? 'selected' : '' }}>{{ $r->name }}</option>
+                                                @endforeach
+                                            </select>
+                                            
+                                            <button type="submit" class="bg-blue-600 text-white px-2 py-1 rounded text-xs hover:bg-blue-700 transition">Update</button>
+                                        </div>
                                     </form>
 
-                                    <!-- Delete Button -->
-                                    @if($user->id !== auth()->id())
-                                    <form action="{{ route('users.destroy', $user) }}" method="POST" class="inline-block" 
-                                          onsubmit="return confirm('Are you sure you want to delete {{ $user->name }}? This action cannot be undone.')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-red-600 hover:text-red-900">
-                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                                            </svg>
-                                        </button>
-                                    </form>
-                                    @endif
+                                    <div class="flex items-center space-x-2 mt-2">
+                                        <!-- Delete Button -->
+                                        @if($user->id !== auth()->id())
+                                        <form action="{{ route('users.destroy', $user) }}" method="POST" class="inline-block" 
+                                            onsubmit="return confirm('Are you sure you want to delete {{ $user->name }}? This action cannot be undone.')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-red-600 hover:text-red-900 text-xs flex items-center">
+                                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                                </svg>
+                                                Delete
+                                            </button>
+                                        </form>
+                                        @endif
+                                    </div>
                                 </td>
                             </tr>
                             @empty
@@ -172,6 +224,10 @@
                     <div>
                         <strong class="text-yellow-800">Treasurer:</strong>
                         <p class="text-gray-700">Financial management, exports, disbursements</p>
+                    </div>
+                    <div>
+                        <strong class="text-orange-800">Regional Treasurer:</strong>
+                        <p class="text-gray-700">Financial management for assigned region only</p>
                     </div>
                     <div>
                         <strong class="text-gray-800">Member:</strong>

@@ -3,7 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use App\Models\member as Member;
+use App\Models\Member;
+use App\Models\Region;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -14,22 +15,45 @@ class RegionsController extends Controller
      */
     public function index()
     {
-        // Get all leaders with their regions and member counts
-        $leaders = User::where('role', 'leader')
+        // Get all predefined regions
+        $allRegions = Region::orderBy('name')->get();
+
+        // Get all leaders and regional treasurers with their regions
+        $leaders = User::whereIn('role', ['leader', 'regional-treasurer'])
             ->withCount('members')
             ->orderBy('region')
             ->get();
 
         // Group leaders by region
-        $regions = $leaders->groupBy('region');
+        $leadersByRegion = $leaders->groupBy('region');
 
-        // Get unassigned leaders (those without a region)
-        $unassignedLeaders = $leaders->where('region', null);
+        // Get unassigned leaders
+        $unassignedLeaders = User::whereIn('role', ['leader', 'regional-treasurer'])
+            ->whereNull('region')
+            ->get();
 
-        // Get all users with 'leader' role for assignment
-        $availableLeaders = User::where('role', 'leader')->get();
+        // Get all potential leaders (any user who isn't already a top-leader or admin)
+        $availableLeaders = User::whereNotIn('role', ['top-leader', 'admin'])
+            ->orderBy('name')
+            ->get();
 
-        return view('regions.index', compact('regions', 'unassignedLeaders', 'availableLeaders'));
+        return view('regions.index', compact('allRegions', 'leadersByRegion', 'unassignedLeaders', 'availableLeaders'));
+    }
+
+    /**
+     * Store a new region.
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|unique:regions|max:255',
+            'description' => 'nullable|string|max:500',
+        ]);
+
+        Region::create($request->only('name', 'description'));
+
+        return redirect()->route('regions.index')
+            ->with('success', 'Region created successfully.');
     }
 
     /**
@@ -40,19 +64,23 @@ class RegionsController extends Controller
         $request->validate([
             'leader_id' => 'required|exists:users,id',
             'region' => 'required|string|max:255',
+            'role' => 'required|in:leader,regional-treasurer',
         ]);
 
-        $leader = User::findOrFail($request->leader_id);
+        $user = User::findOrFail($request->leader_id);
         
-        // Check if user is actually a leader
-        if ($leader->role !== 'leader') {
-            return redirect()->back()->with('error', 'Selected user is not a leader.');
+        // Prevent upgrading admins/top-leaders if they were somehow selected
+        if (in_array($user->role, ['top-leader', 'admin'])) {
+            return redirect()->back()->with('error', 'Cannot reassign region for Top Leaders or Admins through this form.');
         }
 
-        $leader->update(['region' => $request->region]);
+        $user->update([
+            'region' => $request->region,
+            'role' => $request->role
+        ]);
 
         return redirect()->route('regions.index')
-            ->with('success', 'Leader assigned to region successfully.');
+            ->with('success', "User promoted to {$request->role} and assigned to {$request->region}.");
     }
 
     /**

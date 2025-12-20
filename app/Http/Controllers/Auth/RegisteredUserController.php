@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Member;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -32,13 +33,25 @@ class RegisteredUserController extends Controller
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'phone' => ['required', 'string', 'max:20', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
+            'phone' => $request->phone,
             'password' => Hash::make($request->password),
+            'role' => 'user', // Default role for new registrations
+        ]);
+
+        // Create corresponding Member entry (unassigned, ready for top-leader assignment)
+        Member::create([
+            'name' => $request->name,
+            'phone' => $request->phone,
+            'join_date' => now(),
+            'status' => 'active',
+            'leader_id' => null, // Unassigned - top-leader will assign later
         ]);
 
         event(new Registered($user));

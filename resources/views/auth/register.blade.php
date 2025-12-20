@@ -34,6 +34,13 @@
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
+        <!-- Phone Number -->
+        <div>
+            <input id="phone" type="tel" name="phone" :value="old('phone')" required autocomplete="tel" placeholder="Phone Number"
+                   class="w-full bg-amu-input border-transparent focus:border-amu-primary focus:ring-0 rounded-lg px-4 py-3 text-white placeholder-gray-500 transition-colors">
+            <x-input-error :messages="$errors->get('phone')" class="mt-2" />
+        </div>
+
         <!-- Password -->
         <div class="relative">
             <input id="password" type="password" name="password" required autocomplete="new-password" placeholder="Enter your password"

@@ -61,7 +61,9 @@
             <!-- Contribution Trend Chart -->
             <div class="bg-white rounded-xl shadow-soft p-6 mb-8 animate-slide-up" style="animation-delay: 0.3s;">
                 <h3 class="text-lg font-bold text-gray-900 mb-4">My Contribution Trend (Last 6 Months)</h3>
-                <canvas id="memberContributionsChart" height="80"></canvas>
+                <div class="h-64">
+                    <canvas id="memberContributionsChart"></canvas>
+                </div>
             </div>
 
             <!-- Recent Activity Grid -->
@@ -152,6 +154,7 @@
         </div>
     </div>
 
+    @push('scripts')
     <!-- Chart.js Library -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     
@@ -159,7 +162,7 @@
         document.addEventListener('DOMContentLoaded', function() {
             const ctx = document.getElementById('memberContributionsChart');
             if (ctx) {
-                new Chart(ctx, {
+                new Chart(ctx.getContext('2d'), {
                     type: 'line',
                     data: {
                         labels: @json(array_column($monthlyData, 'month')),
@@ -218,4 +221,5 @@
             }
         });
     </script>
+    @endpush
 </x-app-layout>

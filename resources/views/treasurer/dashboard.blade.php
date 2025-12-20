@@ -3,71 +3,118 @@
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
             {{ __('Treasurer Dashboard') }}
         </h2>
+    </x-slot>
 
-         <div class="py-12">
+    <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <!-- Header -->
-            <div class="mb-8 animate-fade-in">
-                <h1 class="text-3xl font-bold text-crextio-text font-display">Financial Management</h1>
-                <p class="text-gray-600 mt-1">Overview of organizational finances and treasury operations</p>
+            <div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 animate-fade-in">
+                <div>
+                    <h1 class="text-3xl font-bold text-crextio-text font-display">
+                        @if(isset($isRegional) && $isRegional)
+                            {{ $region }} Regional Financial Management
+                        @else
+                            Financial Management
+                        @endif
+                    </h1>
+                    <p class="text-gray-600 mt-1">Overview of organizational finances and treasury operations</p>
+                </div>
+                
+                <div class="flex flex-wrap gap-3">
+                    <a href="{{ route('contributions.create', ['contribution_type' => 'social']) }}" class="px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold rounded-lg transition-all shadow-sm flex items-center">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        Record Social
+                    </a>
+                    <a href="{{ route('contributions.create', ['contribution_type' => 'share']) }}" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-lg transition-all shadow-sm flex items-center">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        Record Share
+                    </a>
+                </div>
             </div>
 
-            <!-- Financial Statistics Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-                <!-- Total Contributions -->
-                <div class="bg-white rounded-xl shadow-soft p-6 animate-slide-up">
-                    <div class="flex items-center justify-between mb-2">
-                        <div class="p-3 bg-blue-100 rounded-lg">
-                            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Total Contributions Card -->
+                <div class="lg:col-span-2 bg-white rounded-xl shadow-soft p-6 animate-slide-up bg-gradient-to-br from-white to-blue-50/30">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider">Historical Performance</h3>
+                        <div class="p-2 bg-blue-100 rounded-lg text-blue-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                             </svg>
                         </div>
                     </div>
-                    <p class="text-sm text-gray-600">Total Contributions</p>
-                    <p class="text-2xl font-bold text-gray-900">TZS {{ number_format($totalContributions, 0) }}</p>
-                    <p class="text-xs text-gray-500 mt-1">All time</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                        <div>
+                            <p class="text-xs text-gray-500 mb-1 uppercase">Total Collections</p>
+                            <p class="text-2xl font-black text-gray-900 leading-tight">TZS {{ number_format($totalContributions, 0) }}</p>
+                        </div>
+                        <div class="border-l border-gray-100 pl-6">
+                            <p class="text-xs text-orange-600 mb-1 uppercase font-bold">Social Funds</p>
+                            <p class="text-xl font-bold text-gray-900 leading-tight">TZS {{ number_format($socialContributions, 0) }}</p>
+                        </div>
+                        <div class="border-l border-gray-100 pl-6">
+                            <p class="text-xs text-indigo-600 mb-1 uppercase font-bold">Share Capital</p>
+                            <p class="text-xl font-bold text-gray-900 leading-tight">TZS {{ number_format($shareContributions, 0) }}</p>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Monthly Contributions -->
+                <!-- Monthly Card -->
                 <div class="bg-white rounded-xl shadow-soft p-6 animate-slide-up" style="animation-delay: 0.1s;">
-                    <div class="flex items-center justify-between mb-2">
-                        <div class="p-3 bg-green-100 rounded-lg">
-                            <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider">Recent Activity</h3>
+                        <div class="p-2 bg-green-100 rounded-lg text-green-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
                             </svg>
                         </div>
                     </div>
-                    <p class="text-sm text-gray-600">This Month</p>
-                    <p class="text-2xl font-bold text-gray-900">TZS {{ number_format($monthlyContributions, 0) }}</p>
-                    <p class="text-xs text-gray-500 mt-1">{{ now()->format('F Y') }}</p>
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1 uppercase">{{ now()->format('F Y') }} Total</p>
+                        <p class="text-3xl font-black text-green-600 tabular-nums">TZS {{ number_format($monthlyContributions, 0) }}</p>
+                        <p class="text-xs text-gray-400 mt-2">Aggregated from all active regions</p>
+                    </div>
                 </div>
 
-                <!-- Outstanding Loans -->
-                <div class="bg-white rounded-xl shadow-soft p-6 animate-slide-up" style="animation-delay: 0.2s;">
-                    <div class="flex items-center justify-between mb-2">
-                        <div class="p-3 bg-purple-100 rounded-lg">
-                            <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                            </svg>
-                        </div>
+                <!-- Loans & Members Stats -->
+                <div class="bg-white rounded-xl shadow-soft p-5 animate-slide-up flex items-center gap-4" style="animation-delay: 0.2s;">
+                    <div class="p-3 bg-purple-100 rounded-xl text-purple-600">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
                     </div>
-                    <p class="text-sm text-gray-600">Outstanding Loans</p>
-                    <p class="text-2xl font-bold text-gray-900">TZS {{ number_format($outstandingLoans, 0) }}</p>
-                    <p class="text-xs text-gray-500 mt-1">{{ $pendingLoans }} pending approval</p>
+                    <div>
+                        <p class="text-sm font-semibold text-gray-900 tabular-nums">TZS {{ number_format($outstandingLoans, 0) }}</p>
+                        <p class="text-xs text-gray-500">Capital on Loans ({{ $pendingLoans }} Pending)</p>
+                    </div>
                 </div>
 
-                <!-- Active Members -->
-                <div class="bg-white rounded-xl shadow-soft p-6 animate-slide-up" style="animation-delay: 0.3s;">
-                    <div class="flex items-center justify-between mb-2">
-                        <div class="p-3 bg-yellow-100 rounded-lg">
-                            <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                            </svg>
-                        </div>
+                <div class="bg-white rounded-xl shadow-soft p-5 animate-slide-up flex items-center gap-4" style="animation-delay: 0.25s;">
+                    <div class="p-3 bg-yellow-100 rounded-xl text-yellow-600">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
                     </div>
-                    <p class="text-sm text-gray-600">Active Members</p>
-                    <p class="text-2xl font-bold text-gray-900">{{ $activeMembers }}</p>
-                    <p class="text-xs text-gray-500 mt-1">{{ $totalMembers }} total members</p>
+                    <div>
+                        <p class="text-sm font-semibold text-gray-900">{{ $activeMembers }} Active</p>
+                        <p class="text-xs text-gray-500">Out of {{ $totalMembers }} Total Members</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-soft p-5 animate-slide-up flex items-center gap-4" style="animation-delay: 0.3s;">
+                    <div class="p-3 bg-emerald-100 rounded-xl text-emerald-600">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-sm font-semibold text-gray-900 border-b border-emerald-100 pb-0.5">Financial Stability</p>
+                        <p class="text-xs text-emerald-600 font-bold">100% Audited Account</p>
+                    </div>
                 </div>
             </div>
 
@@ -121,6 +168,37 @@
                         <span class="text-xs text-gray-600 mt-1">Export to Excel</span>
                     </a>
                 </div>
+                </div>
+            </div>
+
+            <!-- PDF Reports Section -->
+            <div class="bg-white rounded-xl shadow-soft p-6 mb-8 animate-slide-up" style="animation-delay: 0.42s;">
+                <h3 class="text-xl font-bold text-gray-900 mb-6 font-display flex items-center">
+                    <svg class="w-6 h-6 mr-2 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                    </svg>
+                    Generate PDF Reports
+                </h3>
+                
+                <form method="GET" action="{{ route('reports.exportPdf') }}" target="_blank" class="flex flex-col md:flex-row gap-4 items-end">
+                    <div class="w-full md:w-1/3">
+                        <label for="period" class="block text-sm font-medium text-gray-700 mb-2">Select Period</label>
+                        <select name="period" id="period" class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-crextio-accent focus:border-transparent transition-all">
+                            <option value="day">Today</option>
+                            <option value="week">This Week</option>
+                            <option value="month" selected>This Month</option>
+                            <option value="three_months">Last 3 Months</option>
+                            <option value="six_months">Last 6 Months</option>
+                            <option value="year">This Year</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full md:w-auto px-6 py-2 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition-all duration-300 shadow-soft hover:shadow-md flex items-center justify-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Download PDF Report
+                    </button>
+                </form>
             </div>
 
             <!-- Financial Charts Section -->
@@ -133,7 +211,9 @@
                         </svg>
                         Contribution Trends (Last 12 Months)
                     </h3>
-                    <canvas id="contributionsChart" height="250"></canvas>
+                    <div class="h-64">
+                        <canvas id="contributionsChart"></canvas>
+                    </div>
                 </div>
 
                 <!-- Payment Methods Chart -->
@@ -144,7 +224,9 @@
                         </svg>
                         Payment Method Breakdown
                     </h3>
-                    <canvas id="paymentMethodChart" height="250"></canvas>
+                    <div class="h-64">
+                        <canvas id="paymentMethodChart"></canvas>
+                    </div>
                 </div>
 
                 <!-- Loan Status Chart -->
@@ -155,7 +237,9 @@
                         </svg>
                         Loan Portfolio Status
                     </h3>
-                    <canvas id="loanStatusChart" height="150"></canvas>
+                    <div class="h-80">
+                        <canvas id="loanStatusChart"></canvas>
+                    </div>
                 </div>
             </div>
 
@@ -270,8 +354,8 @@
             </div>
         </div>
     </div>
-    </x-slot>
 
+    @push('scripts')
     <!-- Chart.js Library -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     
@@ -474,6 +558,7 @@
             }
         });
     </script>
+    @endpush
 
    
 </x-app-layout>

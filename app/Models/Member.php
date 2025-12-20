@@ -21,6 +21,7 @@ class Member extends Model
         // 'message',
         'status',
         'leader_id',
+        'current_balance',
     ];
 
     /**
@@ -47,8 +48,13 @@ class Member extends Model
         return $query->where('status', 'active');
     }
 
-    public function getMember()
+    public function contributions()
     {
-        return $this->hasMany(Member::class);
+        return $this->hasMany(Contribution::class, 'member_id');
+    }
+
+    public function transactions()
+    {
+        return $this->hasMany(Transaction::class, 'member_id');
     }
 }

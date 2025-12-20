@@ -20,10 +20,13 @@ class UserManagementController extends Controller
             'topLeaders' => User::where('role', 'top-leader')->count(),
             'leaders' => User::where('role', 'leader')->count(),
             'treasurers' => User::where('role', 'treasurer')->count(),
+            'regionalTreasurers' => User::where('role', 'regional-treasurer')->count(),
             'members' => User::where('role', 'user')->count(),
         ];
         
-        return view('admin.users.index', compact('users', 'userStats'));
+        $regions = \App\Models\Region::orderBy('name')->get();
+        $leaders = User::where('role', 'leader')->orderBy('name')->get();
+        return view('admin.users.index', compact('users', 'userStats', 'regions', 'leaders'));
     }
     
     /**
@@ -32,7 +35,8 @@ class UserManagementController extends Controller
     public function updateRole(Request $request, User $user)
     {
         $request->validate([
-            'role' => 'required|in:user,leader,treasurer,top-leader,admin'
+            'role' => 'required|in:user,leader,treasurer,regional-treasurer,top-leader,admin',
+            'region' => 'nullable|string|max:255'
         ]);
         
         // Prevent self-demotion
@@ -42,9 +46,18 @@ class UserManagementController extends Controller
         
         $oldRole = $user->role;
         $user->role = $request->role;
+        
+        // Update region if provided, or clear if role changed to one that doesn't usually use region
+        if ($request->filled('region')) {
+            $user->region = $request->region;
+        } elseif (!in_array($request->role, ['leader', 'regional-treasurer'])) {
+            // Optional: clear region if role demoted to plain member/treasurer/admin
+            // $user->region = null; 
+        }
+
         $user->save();
         
-        return redirect()->back()->with('success', "User role updated from {$oldRole} to {$request->role}.");
+        return redirect()->back()->with('success', "User updated: role changed from {$oldRole} to {$request->role}" . ($user->region ? " in {$user->region} region." : "."));
     }
     
     /**

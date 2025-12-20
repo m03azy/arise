@@ -4,8 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Contribution;
 use App\Models\Loan;
+use App\Models\Member;
 use Illuminate\Http\Request;
-use PDF;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class MemberDashboardController extends Controller
 {
@@ -31,18 +32,35 @@ class MemberDashboardController extends Controller
             ->whereNotNull('disbursed_at')
             ->sum('payment_amount');
         
-        // For contributions, we show empty data since contributions are tied to members table
-        // which is separate from users. This can be enhanced later.
+        // Link User to Member via phone
+        $member = Member::where('phone', $user->phone)->first();
+        
         $contributions = collect([]);
         $totalContributions = 0;
         $thisMonthContributions = 0;
         $monthlyData = [];
+
+        if ($member) {
+            $contributions = $member->contributions()->latest()->take(5)->get();
+            $totalContributions = $member->contributions()->sum('amount');
+            $thisMonthContributions = $member->contributions()
+                ->whereMonth('contribution_date', now()->month)
+                ->whereYear('contribution_date', now()->year)
+                ->sum('amount');
+        }
         
         for ($i = 5; $i >= 0; $i--) {
             $month = now()->subMonths($i);
+            $total = 0;
+            if ($member) {
+                $total = $member->contributions()
+                    ->whereMonth('contribution_date', $month->month)
+                    ->whereYear('contribution_date', $month->year)
+                    ->sum('amount');
+            }
             $monthlyData[] = [
                 'month' => $month->format('M'),
-                'total' => 0
+                'total' => $total
             ];
         }
         
@@ -62,7 +80,10 @@ class MemberDashboardController extends Controller
      */
     public function contributions()
     {
-        $contributions = collect([]);
+        $user = auth()->user();
+        $member = Member::where('phone', $user->phone)->first();
+        
+        $contributions = $member ? $member->contributions()->latest()->paginate(15) : collect([]);
         
         return view('member.contributions', compact('contributions'));
     }
@@ -73,17 +94,24 @@ class MemberDashboardController extends Controller
     public function downloadStatement()
     {
         $user = auth()->user();
-        $contributions = collect([]);
-        $totalContributions = 0;
+        $member = Member::where('phone', $user->phone)->first();
+        
+        if (!$member) {
+            return back()->with('error', 'Member record not found for this account.');
+        }
+
+        $contributions = $member->contributions()->latest()->get();
+        $totalContributions = $contributions->sum('amount');
         
         $data = [
-            'user' => $user,
+            'member' => $member,
+            'user' => $member, // For compatibility
             'contributions' => $contributions,
             'totalContributions' => $totalContributions,
             'generatedDate' => now()->format('d M Y')
         ];
         
-        $pdf = PDF::loadView('pdfs.member-statement', $data);
+        $pdf = Pdf::loadView('pdfs.member-statement', $data);
         return $pdf->download('my-statement-' . now()->format('Y-m-d') . '.pdf');
     }
 }

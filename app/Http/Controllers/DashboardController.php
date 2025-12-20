@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\member;
+use App\Models\Member;
 use App\Models\Transaction;
 use App\Models\Loan;
 use Illuminate\Support\Facades\Auth;
@@ -11,20 +11,71 @@ class DashboardController extends Controller
 {
     public function index()
     {
+        $user = auth()->user();
+        $role = $user->role ?? 'user';
+        $selectedRegion = session('selected_region');
+        $isAdminOrTopLeader = in_array($role, ['admin', 'top-leader']);
+
+        // Helper for filtering based on role and region
+        $applyFilter = function($query, $type = 'member') use ($user, $selectedRegion, $isAdminOrTopLeader) {
+            $role = $user->role ?? 'user';
+            
+            // For leaders, only show their own members
+            if ($role === 'leader') {
+                if ($type === 'member') {
+                    $query->where('leader_id', $user->id);
+                } elseif ($type === 'transaction') {
+                    $query->whereHas('member', function($q) use ($user) {
+                        $q->where('leader_id', $user->id);
+                    });
+                } elseif ($type === 'loan') {
+                    $query->whereHas('user.member', function($q) use ($user) {
+                        $q->where('leader_id', $user->id);
+                    });
+                }
+            }
+            // For admin/top-leader, apply region filter if selected
+            elseif ($isAdminOrTopLeader && $selectedRegion) {
+                if ($type === 'member') {
+                    $query->whereHas('leader', function($q) use ($selectedRegion) {
+                        $q->where('region', $selectedRegion);
+                    });
+                } elseif ($type === 'transaction') {
+                    $query->whereHas('member.leader', function($q) use ($selectedRegion) {
+                        $q->where('region', $selectedRegion);
+                    });
+                } elseif ($type === 'loan') {
+                    $query->whereHas('user', function($q) use ($selectedRegion) {
+                        $q->where('region', $selectedRegion);
+                    });
+                }
+            }
+        };
+
         // Retrieve recent members (e.g., last 5 members)
-        $recentMembers = Member::latest()->take(5)->get();
+        $recentMembersQuery = Member::query();
+        $applyFilter($recentMembersQuery);
+        $recentMembers = $recentMembersQuery->latest()->take(5)->get();
 
         // Retrieve recent transactions (e.g., last 5 transactions)
-        $recentTransactions = Transaction::latest()->take(5)->get();
+        $recentTransactionsQuery = Transaction::query();
+        $applyFilter($recentTransactionsQuery, 'transaction');
+        $recentTransactions = $recentTransactionsQuery->latest()->take(5)->get();
 
         // Retrieve total members count
-        $totalMembers = Member::count();
+        $totalMembersQuery = Member::query();
+        $applyFilter($totalMembersQuery);
+        $totalMembers = $totalMembersQuery->count();
 
         // Retrieve total contributions sum
-        $totalContributions = Transaction::sum('amount');
+        $totalContributionsQuery = Transaction::query();
+        $applyFilter($totalContributionsQuery, 'transaction');
+        $totalContributions = $totalContributionsQuery->sum('amount');
 
         // Retrieve monthly contributions for current year
-        $monthlyContributions = Transaction::selectRaw('MONTH(created_at) as month, SUM(amount) as total')
+        $monthlyQuery = Transaction::query();
+        $applyFilter($monthlyQuery, 'transaction');
+        $monthlyContributions = $monthlyQuery->selectRaw('MONTH(created_at) as month, SUM(amount) as total')
             ->whereYear('created_at', date('Y'))
             ->groupBy('month')
             ->orderBy('month')
@@ -39,14 +90,13 @@ class DashboardController extends Controller
         }
 
         // Pass the variables to the view
-        $role = Auth::user()->role ?? 'user';
-
         $viewVars = compact(
             'recentMembers',
             'recentTransactions',
             'totalMembers',
             'totalContributions',
-            'monthlyContributionsFull'
+            'monthlyContributionsFull',
+            'selectedRegion'
         );
 
         if ($role === 'user') {
@@ -54,44 +104,59 @@ class DashboardController extends Controller
         }
 
         // Additional data for top-leader
-        if ($role === 'top-leader') {
+        if ($isAdminOrTopLeader) {
             // Active members count
-            $viewVars['activeMembers'] = Member::where('status', 'active')->count();
+            $activeQuery = Member::where('status', 'active');
+            $applyFilter($activeQuery);
+            $viewVars['activeMembers'] = $activeQuery->count();
             
             // Member growth (new members this month)
-            $viewVars['newMembersThisMonth'] = Member::whereMonth('created_at', date('m'))
-                ->whereYear('created_at', date('Y'))
-                ->count();
+            $growthQuery = Member::whereMonth('created_at', date('m'))
+                ->whereYear('created_at', date('Y'));
+            $applyFilter($growthQuery);
+            $viewVars['newMembersThisMonth'] = $growthQuery->count();
             
             // Previous month for comparison
-            $viewVars['newMembersPreviousMonth'] = Member::whereMonth('created_at', date('m') - 1)
-                ->whereYear('created_at', date('Y'))
-                ->count();
+            $prevGrowthQuery = Member::whereMonth('created_at', date('m') - 1)
+                ->whereYear('created_at', date('Y'));
+            $applyFilter($prevGrowthQuery);
+            $viewVars['newMembersPreviousMonth'] = $prevGrowthQuery->count();
             
             // Total transactions count
-            $viewVars['totalTransactions'] = Transaction::count();
+            $transCountQuery = Transaction::query();
+            $applyFilter($transCountQuery, 'transaction');
+            $viewVars['totalTransactions'] = $transCountQuery->count();
             
             // Average contribution
-            $viewVars['averageContribution'] = Transaction::avg('amount') ?? 0;
+            $avgQuery = Transaction::query();
+            $applyFilter($avgQuery, 'transaction');
+            $viewVars['averageContribution'] = $avgQuery->avg('amount') ?? 0;
             
             // Payment method breakdown
-            $viewVars['paymentMethods'] = Transaction::selectRaw('payment_method, COUNT(*) as count, SUM(amount) as total')
+            $payQuery = Transaction::query();
+            $applyFilter($payQuery, 'transaction');
+            $viewVars['paymentMethods'] = $payQuery->selectRaw('payment_method, COUNT(*) as count, SUM(amount) as total')
                 ->groupBy('payment_method')
                 ->get();
             
             // Top 5 contributors
-            $viewVars['topContributors'] = Transaction::with('member')
-                ->selectRaw('member_id, SUM(amount) as total_contributed, COUNT(*) as contribution_count')
+            $topQuery = Transaction::with('member');
+            $applyFilter($topQuery, 'transaction');
+            $viewVars['topContributors'] = $topQuery->selectRaw('member_id, SUM(amount) as total_contributed, COUNT(*) as contribution_count')
                 ->groupBy('member_id')
                 ->orderByDesc('total_contributed')
                 ->take(5)
                 ->get();
             
             // Recent 10 transactions for top leader
-            $viewVars['recentTransactions'] = Transaction::with('member')->latest()->take(10)->get();
+            $recent10Query = Transaction::with('member');
+            $applyFilter($recent10Query, 'transaction');
+            $viewVars['recentTransactions'] = $recent10Query->latest()->take(10)->get();
             
             // Monthly member growth
-            $viewVars['monthlyMemberGrowth'] = Member::selectRaw('MONTH(created_at) as month, COUNT(*) as count')
+            $growthMonthlyQuery = Member::query();
+            $applyFilter($growthMonthlyQuery);
+            $viewVars['monthlyMemberGrowth'] = $growthMonthlyQuery->selectRaw('MONTH(created_at) as month, COUNT(*) as count')
                 ->whereYear('created_at', date('Y'))
                 ->groupBy('month')
                 ->orderBy('month')
@@ -106,19 +171,22 @@ class DashboardController extends Controller
             $viewVars['monthlyMemberGrowth'] = $monthlyGrowthFull;
             
             // Contribution statistics by month (last 6 months)
-            $viewVars['last6MonthsStats'] = Transaction::selectRaw('MONTH(created_at) as month, COUNT(*) as transaction_count, SUM(amount) as total_amount')
+            $last6Query = Transaction::query();
+            $applyFilter($last6Query, 'transaction');
+            $viewVars['last6MonthsStats'] = $last6Query->selectRaw('MONTH(created_at) as month, COUNT(*) as transaction_count, SUM(amount) as total_amount')
                 ->where('created_at', '>=', now()->subMonths(6))
                 ->groupBy('month')
                 ->orderBy('month')
                 ->get();
             
             // Pending loans count and data
-            $viewVars['pendingLoansCount'] = Loan::where('status', 'pending')->count();
-            $viewVars['pendingLoans'] = Loan::where('status', 'pending')
-                ->with('user')
-                ->oldest()
-                ->take(5)
-                ->get();
+            $pendingLoanQuery = Loan::where('status', 'pending');
+            $applyFilter($pendingLoanQuery, 'loan');
+            $viewVars['pendingLoansCount'] = $pendingLoanQuery->count();
+            
+            $pendingLoansListQuery = Loan::where('status', 'pending')->with('user');
+            $applyFilter($pendingLoansListQuery, 'loan');
+            $viewVars['pendingLoans'] = $pendingLoansListQuery->oldest()->take(5)->get();
         }
 
 
@@ -127,6 +195,7 @@ class DashboardController extends Controller
             'user' => 'dashboard.user',
             'leader' => 'dashboard.leader',
             'top-leader' => 'dashboard.top-leader',
+            'admin' => 'dashboard.top-leader', // Use top-leader view for admin too
         ];
 
         $view = $roleViews[$role] ?? 'dashboard';

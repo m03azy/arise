@@ -11,6 +11,7 @@ class Transaction extends Model
         'member_id',
         'transaction_reference',
         'transaction_type',
+        'contribution_type',
         'amount',
         'balance_before',
         'balance_after',
@@ -30,7 +31,7 @@ class Transaction extends Model
     
     public function member(): BelongsTo
     {
-        return $this->belongsTo(member::class);
+        return $this->belongsTo(Member::class);
     }
     
     public function recorder(): BelongsTo

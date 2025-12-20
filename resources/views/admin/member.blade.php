@@ -79,33 +79,39 @@
 </div>
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
-    // Contributions Chart
-    const ctx = document.getElementById('contributionsChart').getContext('2d');
-    new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-            datasets: [{
-                label: 'Total Contributions',
-                data: [1200000, 1900000, 3000000, 2500000, 2200000, 3500000],
-                borderColor: '#4e73df',
-                backgroundColor: 'rgba(78, 115, 223, 0.05)',
-                tension: 0.3
-            }]
-        },
-        options: {
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        callback: function(value) {
-                            return 'TSH ' + value.toLocaleString();
+    document.addEventListener('DOMContentLoaded', function() {
+        // Contributions Chart
+        const chartElement = document.getElementById('contributionsChart');
+        if (chartElement) {
+            new Chart(chartElement.getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Total Contributions',
+                        data: [1200000, 1900000, 3000000, 2500000, 2200000, 3500000],
+                        borderColor: '#4e73df',
+                        backgroundColor: 'rgba(78, 115, 223, 0.05)',
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return 'TSH ' + value.toLocaleString();
+                                }
+                            }
                         }
                     }
                 }
-            }
+            });
         }
     });
 </script>
