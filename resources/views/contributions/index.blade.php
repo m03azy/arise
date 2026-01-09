@@ -43,6 +43,7 @@
                             <option value="cash" {{ request('payment_method') == 'cash' ? 'selected' : '' }}>Cash</option>
                             <option value="bank_transfer" {{ request('payment_method') == 'bank_transfer' ? 'selected' : '' }}>Bank Transfer</option>
                             <option value="mobile_money" {{ request('payment_method') == 'mobile_money' ? 'selected' : '' }}>Mobile Money</option>
+                            <option value="Mpesa" {{ request('payment_method') == 'Mpesa' ? 'selected' : '' }}>Mpesa</option>
                         </select>
                     </div>
 

@@ -17,6 +17,7 @@ use App\Http\Controllers\TreasurerDashboardController;
 use App\Http\Controllers\MemberDashboardController;
 use App\Http\Controllers\UserManagementController;
 use App\Http\Controllers\RegionalContextController;
+use App\Http\Controllers\PenaltyController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -91,6 +92,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Penalties
+    Route::middleware('role:leader,top-leader,admin,treasurer,regional-treasurer')->group(function () {
+        Route::get('/penalties', [PenaltyController::class, 'index'])->name('penalties.index');
+        Route::get('/penalties/create', [PenaltyController::class, 'create'])->name('penalties.create');
+        Route::post('/penalties', [PenaltyController::class, 'store'])->name('penalties.store');
+        Route::get('/penalties/{penalty}/pay', [PenaltyController::class, 'pay'])->name('penalties.pay');
+        Route::post('/penalties/{penalty}/pay', [PenaltyController::class, 'processPayment'])->name('penalties.processPayment');
+    });
 });
 
 require __DIR__.'/auth.php';

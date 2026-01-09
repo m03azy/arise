@@ -57,4 +57,9 @@ class Member extends Model
     {
         return $this->hasMany(Transaction::class, 'member_id');
     }
+
+    public function penalties()
+    {
+        return $this->hasMany(Penalty::class, 'member_id');
+    }
 }

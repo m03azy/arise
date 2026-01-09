@@ -1,7 +1,9 @@
 <x-guest-layout>
     <div class="mb-8">
         <div class="flex justify-between items-center mb-8">
-            <a href="/" class="text-2xl font-bold text-white font-display">ARISE FAMILY</a>
+            <a href="/">
+                <img src="{{ asset('images/logo.png') }}" class="h-12 w-auto" alt="Arise Family">
+            </a>
             {{-- <a href="/" class="text-sm text-gray-400 hover:text-white transition flex items-center">
                 Back to website
                 <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>

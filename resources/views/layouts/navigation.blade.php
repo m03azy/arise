@@ -48,6 +48,12 @@
                 </x-nav-link>
                 @endif
 
+                @if(in_array(auth()->user()->role, ['leader', 'top-leader', 'admin', 'treasurer', 'regional-treasurer']))
+                <x-nav-link :href="route('penalties.index')" :active="request()->routeIs('penalties.*')" class="rounded-full px-6 py-2 text-sm font-medium transition-all duration-300 {{ request()->routeIs('penalties.*') ? 'bg-gray-900 text-white shadow-md' : 'text-gray-600 hover:bg-gray-100' }}">
+                    {{ __('Penalties') }}
+                </x-nav-link>
+                @endif
+
                 @if(in_array(auth()->user()->role, ['top-leader', 'admin']))
                 <x-nav-link :href="route('regions.index')" :active="request()->routeIs('regions.*')" class="rounded-full px-6 py-2 text-sm font-medium transition-all duration-300 {{ request()->routeIs('regions.*') ? 'bg-gray-900 text-white shadow-md' : 'text-gray-600 hover:bg-gray-100' }}">
                     {{ __('Regions') }}
@@ -212,6 +218,12 @@
             @if(in_array(auth()->user()->role, ['leader', 'top-leader', 'admin']))
             <x-responsive-nav-link :href="route('loans.pending')" :active="request()->routeIs('loans.pending')">
                 {{ __('Pending Loans') }}
+            </x-responsive-nav-link>
+            @endif
+
+            @if(in_array(auth()->user()->role, ['leader', 'top-leader', 'admin', 'treasurer', 'regional-treasurer']))
+            <x-responsive-nav-link :href="route('penalties.index')" :active="request()->routeIs('penalties.*')">
+                {{ __('Penalties') }}
             </x-responsive-nav-link>
             @endif
 

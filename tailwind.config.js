@@ -29,10 +29,10 @@ export default {
                 },
                 // AMU Theme (Dark/Auth)
                 amu: {
-                    bg: '#1A1625',       // Deep dark purple bg
+                    bg: '#edb809ff',       // Deep dark purple bg
                     card: '#2F2B3A',     // Lighter purple card
-                    primary: '#7C3AED',  // Violet primary button
-                    primaryHover: '#6D28D9',
+                    primary: '#edea3aff',  // Violet primary button
+                    primaryHover: '#d9c428ff',
                     input: '#2F2B3A',    // Input bg
                     text: '#FFFFFF',     // White text
                     muted: '#9CA3AF',    // Gray text

@@ -48,6 +48,7 @@
                             <select name="contribution_type" id="contribution_type" required class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-crextio-accent focus:border-transparent transition-all">
                                 <option value="social" {{ old('contribution_type') == 'social' ? 'selected' : '' }}>Social Contribution</option>
                                 <option value="share" {{ old('contribution_type') == 'share' ? 'selected' : '' }}>Share Capital</option>
+                                 <option value="penalty" {{ old('contribution_type') == 'penalty' ? 'selected' : '' }}>Penalty</option>
                             </select>
                             <x-input-error :messages="$errors->get('contribution_type')" class="mt-2" />
                         </div>

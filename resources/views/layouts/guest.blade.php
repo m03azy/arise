@@ -25,7 +25,7 @@
                         <x-application-logo class="w-16 h-16 fill-current" />
                     </div>
                     <div>
-                        <h1 class="text-5xl font-bold mb-6 font-display leading-tight">Capturing Moments,<br>Creating Memories</h1>
+                        <h1 class="text-5xl font-bold mb-6 font-display leading-tight">Track your saving,<br>Invest better</h1>
                         <div class="flex space-x-2">
                             <div class="w-8 h-1 bg-white rounded-full"></div>
                             <div class="w-2 h-1 bg-white/50 rounded-full"></div>

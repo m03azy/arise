@@ -16,6 +16,10 @@ class Contribution extends Model
         'status',
     ];
 
+    protected $casts = [
+        'contribution_date' => 'date',
+    ];
+
     public function member()
     {
         return $this->belongsTo(Member::class, 'member_id');
