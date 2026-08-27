@@ -29,6 +29,20 @@
                                 @endforeach
                             </select>
                             <x-input-error :messages="$errors->get('member_id')" class="mt-2" />
+
+                            <!-- Member Details Container -->
+                            <div id="member_details" class="hidden mt-3 p-4 bg-blue-50 border border-blue-100 rounded-lg">
+                                <div class="grid grid-cols-2 gap-4 text-sm">
+                                    <div>
+                                        <span class="text-gray-500 block mb-1">Email Address:</span>
+                                        <span id="member_email" class="font-medium text-gray-900"></span>
+                                    </div>
+                                    <div>
+                                        <span class="text-gray-500 block mb-1">Current Share Capital:</span>
+                                        <span id="member_share" class="font-medium text-gray-900"></span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Amount -->
@@ -103,4 +117,35 @@
             </div>
         </div>
     </div>
+
+    @push('scripts')
+    <script>
+        document.getElementById('member_id').addEventListener('change', function() {
+            const memberId = this.value;
+            const detailsContainer = document.getElementById('member_details');
+            
+            if (!memberId) {
+                detailsContainer.classList.add('hidden');
+                return;
+            }
+
+            fetch(`/members/${memberId}/details`)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('member_email').textContent = data.email || 'N/A';
+                    document.getElementById('member_share').textContent = new Intl.NumberFormat('en-TZ', { style: 'currency', currency: 'TZS' }).format(data.share_balance);
+                    detailsContainer.classList.remove('hidden');
+                })
+                .catch(error => {
+                    console.error('Error fetching member details:', error);
+                    detailsContainer.classList.add('hidden');
+                });
+        });
+
+        // Trigger change event on load if old value exists
+        if (document.getElementById('member_id').value) {
+            document.getElementById('member_id').dispatchEvent(new Event('change'));
+        }
+    </script>
+    @endpush
 </x-app-layout>

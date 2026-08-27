@@ -170,4 +170,21 @@ class MemberController extends Controller
 
         return redirect()->back()->with('success', 'Member assigned to leader successfully!');
     }
+
+    /**
+     * Get member details (email and share balance) for dynamic forms.
+     */
+    public function getDetails($id)
+    {
+        $member = Member::findOrFail($id);
+        
+        $shareContributions = $member->contributions()
+            ->where('contribution_type', 'share')
+            ->sum('amount');
+            
+        return response()->json([
+            'email' => $member->email,
+            'share_balance' => $shareContributions,
+        ]);
+    }
 }

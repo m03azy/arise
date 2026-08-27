@@ -19,7 +19,9 @@ return new class extends Migration
         });
         
         // Step 2: Alter the status enum to include new values
-        DB::statement("ALTER TABLE loans MODIFY COLUMN status ENUM('pending', 'approved', 'rejected', 'pending_leader_review', 'pending_top_leader_review', 'leader_rejected', 'top_leader_rejected') DEFAULT 'pending'");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE loans MODIFY COLUMN status ENUM('pending', 'approved', 'rejected', 'pending_leader_review', 'pending_top_leader_review', 'leader_rejected', 'top_leader_rejected') DEFAULT 'pending'");
+        }
         
         // Step 3: Migrate existing data
         // Old 'pending' -> 'pending_leader_review'
@@ -46,7 +48,9 @@ return new class extends Migration
         }
         
         // Step 4: Update default status
-        DB::statement("ALTER TABLE loans MODIFY COLUMN status ENUM('pending_leader_review', 'pending_top_leader_review', 'leader_rejected', 'approved', 'top_leader_rejected') DEFAULT 'pending_leader_review'");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE loans MODIFY COLUMN status ENUM('pending_leader_review', 'pending_top_leader_review', 'leader_rejected', 'approved', 'top_leader_rejected') DEFAULT 'pending_leader_review'");
+        }
     }
 
     /**
@@ -55,7 +59,9 @@ return new class extends Migration
     public function down(): void
     {
         // Revert status enum to include old values
-        DB::statement("ALTER TABLE loans MODIFY COLUMN status ENUM('pending', 'approved', 'rejected', 'pending_leader_review', 'pending_top_leader_review', 'leader_rejected', 'top_leader_rejected') DEFAULT 'pending'");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE loans MODIFY COLUMN status ENUM('pending', 'approved', 'rejected', 'pending_leader_review', 'pending_top_leader_review', 'leader_rejected', 'top_leader_rejected') DEFAULT 'pending'");
+        }
         
         // Convert statuses back
         DB::table('loans')
@@ -71,7 +77,9 @@ return new class extends Migration
             ->update(['status' => 'rejected']);
         
         // Remove old enum values
-        DB::statement("ALTER TABLE loans MODIFY COLUMN status ENUM('pending', 'approved', 'rejected') DEFAULT 'pending'");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE loans MODIFY COLUMN status ENUM('pending', 'approved', 'rejected') DEFAULT 'pending'");
+        }
         
         // Drop new columns
         Schema::table('loans', function (Blueprint $table) {

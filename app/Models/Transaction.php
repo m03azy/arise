@@ -19,7 +19,8 @@ class Transaction extends Model
         'mpesa_receipt',
         'description',
         'transaction_date',
-        'recorded_by'
+        'recorded_by',
+        'reversed'
     ];
     
     protected $casts = [

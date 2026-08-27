@@ -38,11 +38,8 @@
 
             <!-- Page Content -->
             <main>
-                @isset($content)
-                    @yield('content')
-                @else
-                    {{ $slot }}
-                @endisset
+                {{ $slot ?? '' }}
+                @yield('content')
             </main>
         </div>
 

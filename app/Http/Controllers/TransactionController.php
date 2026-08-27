@@ -71,7 +71,8 @@ class TransactionController extends Controller
             'mpesa_receipt' => $request->mpesa_receipt,
             'description' => $request->description,
             'transaction_date' => $request->transaction_date,
-            'recorded_by' => auth()->id()
+            'recorded_by' => auth()->id(),
+            'reversed' => false
         ]);
         
         // Update member balance
@@ -116,6 +117,22 @@ class TransactionController extends Controller
         
         return back()->with('success', 'Transaction reversed successfully');
     }
+    public function destroy(Transaction $transaction)
+    {
+        DB::transaction(function() use ($transaction) {
+            // Restore member balance if the transaction was not already reversed
+            if (!$transaction->reversed) {
+                $transaction->member->update([
+                    'current_balance' => $transaction->member->current_balance - ($transaction->amount * (in_array($transaction->transaction_type, ['contribution', 'dividend']) ? 1 : -1))
+                ]);
+            }
+            
+            $transaction->delete();
+        });
+        
+        return redirect()->route('transactions.index')->with('success', 'Transaction deleted successfully');
+    }
+
     public function dailySummary()
     {
         $summary = Transaction::selectRaw('

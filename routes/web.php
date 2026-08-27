@@ -27,6 +27,7 @@ Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['au
 
 Route::middleware('auth')->group(function () {
     Route::resource('members', MemberController::class)->middleware('role:leader,top-leader,admin');
+    Route::get('/members/{member}/details', [MemberController::class, 'getDetails'])->middleware('role:leader,top-leader,admin,treasurer,regional-treasurer')->name('members.details');
     Route::get('/members/{member}/statement', [MemberController::class, 'downloadStatement'])->middleware('role:leader,top-leader,admin')->name('members.statement');
     Route::get('/members-unassigned', [MemberController::class, 'unassigned'])->middleware('role:top-leader,admin')->name('members.unassigned');
     Route::post('/members/{member}/assign-leader', [MemberController::class, 'assignLeader'])->middleware('role:top-leader,admin')->name('members.assign-leader');
@@ -38,6 +39,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/transactions', [TransactionController::class, 'store'])->middleware('role:user,leader,top-leader,admin')->name('transactions.store');
     Route::get('/transactions/{transaction}', [TransactionController::class, 'show'])->middleware('role:user,leader,top-leader,admin')->name('transactions.show');
     Route::post('/transactions/{transaction}/reverse', [TransactionController::class, 'reverse'])->middleware('role:leader,top-leader,admin')->name('transactions.reverse');
+    Route::delete('/transactions/{transaction}', [TransactionController::class, 'destroy'])->middleware('role:top-leader,admin')->name('transactions.destroy');
     Route::get('/reports', [ReportsController::class, 'index'])->middleware('role:top-leader,admin,treasurer,regional-treasurer')->name('reports.index');
     Route::get('/reports/export', [ReportsController::class, 'exportPdf'])->middleware('role:top-leader,admin,treasurer,regional-treasurer')->name('reports.exportPdf');
 
