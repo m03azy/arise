@@ -5,27 +5,100 @@
 @tailwind utilities;
 
 @layer base {
+    [x-cloak] {
+        display: none !important;
+    }
     html {
         font-family: 'Outfit', sans-serif;
     }
+    html.dark {
+        color-scheme: dark;
+    }
     body {
-        @apply antialiased text-gray-900;
+        @apply antialiased bg-[#FDFBF7] text-gray-900 dark:bg-[#0B0F17] dark:text-gray-100 transition-colors duration-200;
+    }
+
+    /* Seamless Dark Mode Typography & Defaults */
+    .dark .text-crextio-text {
+        color: #F9FAFB !important;
+    }
+    .dark .text-crextio-muted {
+        color: #9CA3AF !important;
+    }
+    .dark .text-gray-900 {
+        color: #F9FAFB !important;
+    }
+    .dark .text-gray-800 {
+        color: #F3F4F6 !important;
+    }
+    .dark .text-gray-700 {
+        color: #E5E7EB !important;
+    }
+    .dark .text-gray-600 {
+        color: #9CA3AF !important;
+    }
+    .dark .text-gray-500 {
+        color: #9CA3AF !important;
+    }
+    
+    /* Default dark form elements */
+    .dark select, 
+    .dark input[type="text"], 
+    .dark input[type="number"], 
+    .dark input[type="email"], 
+    .dark input[type="tel"], 
+    .dark input[type="date"], 
+    .dark input[type="password"], 
+    .dark textarea {
+        background-color: #121826;
+        border-color: rgba(255, 255, 255, 0.1);
+        color: #F9FAFB;
+    }
+    .dark select option {
+        background-color: #1A2234;
+        color: #F9FAFB;
+    }
+
+    /* Auto-elevate light background cards in dark mode */
+    .dark .bg-white {
+        background-color: #121826 !important;
+    }
+    .dark .bg-gray-50 {
+        background-color: rgba(255, 255, 255, 0.02) !important;
+    }
+    .dark .bg-gray-100 {
+        background-color: rgba(255, 255, 255, 0.05) !important;
+    }
+    .dark .border-gray-100, 
+    .dark .border-gray-200 {
+        border-color: rgba(255, 255, 255, 0.07) !important;
+    }
+    .dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]),
+    .dark .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
+        border-color: rgba(255, 255, 255, 0.05) !important;
     }
 }
 
 @layer utilities {
     .glass {
-        background: rgba(255, 255, 255, 0.25);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.4);
     }
     
+    .dark .glass {
+        background: rgba(18, 24, 38, 0.75);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
     .glass-dark {
-        background: rgba(47, 43, 58, 0.6);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border: 1px solid rgba(255, 255, 255, 0.05);
+        background: rgba(18, 24, 38, 0.85);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .text-shadow {
