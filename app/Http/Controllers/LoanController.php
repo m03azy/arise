@@ -18,12 +18,12 @@ class LoanController extends Controller
         // If user is just a member, show only their loans
         if ($user->role === 'user') {
             $loans = Loan::where('user_id', $user->id)
-                ->with(['leaderApprover', 'approver', 'disburser'])
+                ->with(['leaderApprover', 'approver', 'disburser', 'repayments'])
                 ->latest()
                 ->get();
         } else {
             // For leaders, treasurers, admins
-            $query = Loan::with(['user', 'leaderApprover', 'approver', 'disburser']);
+            $query = Loan::with(['user', 'leaderApprover', 'approver', 'disburser', 'repayments']);
 
             // Regional Treasurer Filtering
             if ($user->role === 'regional-treasurer' && $user->region) {
@@ -31,10 +31,19 @@ class LoanController extends Controller
                     $q->where('region', $user->region);
                 });
             }
-            // Leader Filtering (only their members' loans)
+            // Leader Filtering (assigned members, regional users, or pending review loans)
             elseif ($user->role === 'leader') {
-                $query->whereHas('user.member', function($q) use ($user) {
-                    $q->where('leader_id', $user->id);
+                $query->where(function($q) use ($user) {
+                    $q->whereHas('user.member', function($mq) use ($user) {
+                        $mq->where('leader_id', $user->id);
+                    });
+                    if ($user->region) {
+                        $q->orWhereHas('user', function($uq) use ($user) {
+                            $uq->where('region', $user->region);
+                        });
+                    }
+                    // Also include loans pending leader review so leaders never miss a request
+                    $q->orWhere('status', 'pending_leader_review');
                 });
             }
 
@@ -70,11 +79,15 @@ class LoanController extends Controller
     {
         // Check authorization
         $user = auth()->user();
-        if ($loan->user_id !== $user->id && !in_array($user->role, ['leader', 'top-leader', 'admin'])) {
+        $allowedRoles = ['leader', 'top-leader', 'admin', 'treasurer', 'regional-treasurer'];
+        if ($loan->user_id !== $user->id && !in_array($user->role, $allowedRoles)) {
             abort(403, 'Unauthorized action.');
         }
 
-        $loan->load(['user', 'leaderApprover', 'approver', 'disburser']);
+        // Apply any due 24-hour overdue penalties in real-time
+        \App\Services\LoanPenaltyService::applyPenaltiesForLoan($loan);
+
+        $loan->load(['user', 'leaderApprover', 'approver', 'disburser', 'repayments.recorder', 'penalties']);
         return view('loans.show', compact('loan'));
     }
 
@@ -157,10 +170,24 @@ class LoanController extends Controller
         // Top-leaders see pending_top_leader_review
         if ($user->role === 'leader') {
             $loans = Loan::where('status', 'pending_leader_review')
-                ->whereHas('user.member', function($q) use ($user) {
-                    $q->where('leader_id', $user->id);
+                ->where(function($query) use ($user) {
+                    $query->whereHas('user.member', function($q) use ($user) {
+                        $q->where('leader_id', $user->id);
+                    });
+                    
+                    if ($user->region) {
+                        $query->orWhereHas('user', function($q) use ($user) {
+                            $q->where('region', $user->region);
+                        });
+                    }
+
+                    // Fallback for unassigned or new user registrations
+                    $query->orWhereDoesntHave('user.member')
+                          ->orWhereHas('user.member', function($q) {
+                              $q->whereNull('leader_id');
+                          });
                 })
-                ->with('user')
+                ->with(['user', 'user.member'])
                 ->oldest()
                 ->get();
         } else {

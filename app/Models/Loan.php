@@ -50,6 +50,66 @@ class Loan extends Model
         return $this->belongsTo(User::class, 'disbursed_by');
     }
 
+    public function repayments()
+    {
+        return $this->hasMany(LoanRepayment::class);
+    }
+
+    public function penalties()
+    {
+        return $this->hasMany(Penalty::class);
+    }
+
+    public function getTotalPenaltiesAttribute(): float
+    {
+        return (float) $this->penalties()->sum('amount');
+    }
+
+    public function getUnpaidPenaltiesAttribute(): float
+    {
+        return (float) $this->penalties()->where('status', 'pending')->sum('amount');
+    }
+
+    public function getTotalPaidAttribute(): float
+    {
+        return (float) $this->repayments()->where('status', 'completed')->sum('amount');
+    }
+
+    public function getDisbursedAmountAttribute(): float
+    {
+        return (float) ($this->payment_amount ?: $this->amount);
+    }
+
+    public function getRemainingBalanceAttribute(): float
+    {
+        if (!$this->isPaid()) {
+            return (float) $this->amount;
+        }
+
+        $balance = $this->disbursed_amount - $this->total_paid;
+        return max(0.0, (float) $balance);
+    }
+
+    public function getRepaymentProgressPercentageAttribute(): float
+    {
+        if (!$this->isPaid() || $this->disbursed_amount <= 0) {
+            return 0.0;
+        }
+
+        $percentage = ($this->total_paid / $this->disbursed_amount) * 100;
+        return min(100.0, round($percentage, 1));
+    }
+
+    public function isFullyRepaid(): bool
+    {
+        return $this->isPaid() && $this->remaining_balance <= 0.001;
+    }
+
+    public function isPartiallyRepaid(): bool
+    {
+        return $this->isPaid() && $this->total_paid > 0 && !$this->isFullyRepaid();
+    }
+
     // Helper methods for two-tier approval statuses
     public function isPendingLeaderReview()
     {
@@ -94,6 +154,14 @@ class Loan extends Model
 
     public function getStatusBadgeColor()
     {
+        if ($this->isFullyRepaid()) {
+            return 'bg-emerald-100 text-emerald-800';
+        }
+
+        if ($this->isPartiallyRepaid()) {
+            return 'bg-indigo-100 text-indigo-800';
+        }
+
         return match($this->status) {
             'pending_leader_review' => 'bg-yellow-100 text-yellow-800',
             'pending_top_leader_review' => 'bg-orange-100 text-orange-800',
@@ -106,17 +174,26 @@ class Loan extends Model
 
     public function getStatusText()
     {
+        if ($this->isFullyRepaid()) {
+            return 'Fully Repaid';
+        }
+
+        if ($this->isPartiallyRepaid()) {
+            return 'Partially Repaid (' . $this->repayment_progress_percentage . '%)';
+        }
+
         if ($this->isPaid()) {
-            return 'Disbursed';
+            return 'Disbursed (Active)';
         }
         
         return match($this->status) {
             'pending_leader_review' => 'Pending Leader Review',
             'pending_top_leader_review' => 'Pending Final Approval',
             'leader_rejected' => 'Rejected by Leader',
-            'approved' => 'Approved',
+            'approved' => 'Approved (Pending Disbursement)',
             'top_leader_rejected' => 'Rejected by Top-Leader',
             default => ucfirst($this->status),
         };
     }
 }
+

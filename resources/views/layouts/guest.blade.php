@@ -36,7 +36,17 @@
             </div>
 
             <!-- Right Side: Form -->
-            <div class="w-full lg:w-1/2 flex items-center justify-center p-8 bg-amu-bg">
+            <div class="w-full lg:w-1/2 flex items-center justify-center p-8 bg-amu-bg relative">
+                <!-- Top Language Switcher -->
+                <div class="absolute top-6 right-6 flex items-center gap-2">
+                    <a href="{{ route('locale.switch', 'en') }}" class="px-3 py-1 text-xs rounded-full font-semibold transition-all {{ app()->getLocale() === 'en' ? 'bg-amu-primary text-white shadow-glow' : 'bg-amu-input text-gray-400 hover:text-white' }}">
+                        🇬🇧 EN
+                    </a>
+                    <a href="{{ route('locale.switch', 'sw') }}" class="px-3 py-1 text-xs rounded-full font-semibold transition-all {{ app()->getLocale() === 'sw' ? 'bg-amu-primary text-white shadow-glow' : 'bg-amu-input text-gray-400 hover:text-white' }}">
+                        🇹🇿 SW
+                    </a>
+                </div>
+
                 <div class="w-full max-w-md">
                     {{ $slot }}
                 </div>

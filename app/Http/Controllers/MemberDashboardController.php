@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Contribution;
 use App\Models\Loan;
+use App\Models\LoanRepayment;
 use App\Models\Member;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -19,7 +20,7 @@ class MemberDashboardController extends Controller
         
         // Get user's loans (loans are linked to users via user_id)
         $loans = Loan::where('user_id', $user->id)
-            ->with(['leaderApprover', 'approver', 'disburser'])
+            ->with(['leaderApprover', 'approver', 'disburser', 'repayments'])
             ->latest()
             ->take(5)
             ->get();
@@ -28,9 +29,21 @@ class MemberDashboardController extends Controller
             ->whereIn('status', ['approved', 'pending_leader_review', 'pending_top_leader_review'])
             ->count();
         
-        $totalLoanAmount = Loan::where('user_id', $user->id)
+        $totalLoanAmount = (float) Loan::where('user_id', $user->id)
             ->whereNotNull('disbursed_at')
             ->sum('payment_amount');
+
+        $totalLoanRepaid = (float) LoanRepayment::where('user_id', $user->id)
+            ->where('status', 'completed')
+            ->sum('amount');
+
+        $outstandingLoanBalance = max(0.0, $totalLoanAmount - $totalLoanRepaid);
+
+        $recentRepayments = LoanRepayment::where('user_id', $user->id)
+            ->with('loan')
+            ->latest('payment_date')
+            ->take(5)
+            ->get();
         
         // Link User to Member via phone
         $member = Member::where('phone', $user->phone)->first();
@@ -71,6 +84,9 @@ class MemberDashboardController extends Controller
             'loans',
             'activeLoans',
             'totalLoanAmount',
+            'totalLoanRepaid',
+            'outstandingLoanBalance',
+            'recentRepayments',
             'monthlyData'
         ));
     }

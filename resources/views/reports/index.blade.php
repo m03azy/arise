@@ -9,19 +9,19 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900 dark:text-gray-100">
-                    <h3 class="text-lg font-medium mb-4">Export Reports</h3>
-                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">Generated detailed financial reports for your specified period.</p>
+                    <h3 class="text-lg font-medium mb-4">{{ __('Export Reports') }}</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">{{ __('Generated detailed financial reports for your specified period.') }}</p>
                     
                     <form method="GET" action="{{ route('reports.exportPdf') }}" target="_blank" class="max-w-md">
                         <div class="mb-4">
-                            <label for="period" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Select Report Period</label>
+                            <label for="period" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('Select Report Period') }}</label>
                             <select name="period" id="period" class="mt-1 block w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 rounded-md shadow-sm" required>
-                                <option value="day">Day</option>
-                                <option value="week">Week</option>
-                                <option value="month" selected>Month</option>
-                                <option value="three_months">Three Months</option>
-                                <option value="six_months">Six Months</option>
-                                <option value="year">Year</option>
+                                <option value="day">{{ __('Day') }}</option>
+                                <option value="week">{{ __('Week') }}</option>
+                                <option value="month" selected>{{ __('Month') }}</option>
+                                <option value="three_months">{{ __('Three Months') }}</option>
+                                <option value="six_months">{{ __('Six Months') }}</option>
+                                <option value="year">{{ __('Year') }}</option>
                             </select>
                         </div>
                         

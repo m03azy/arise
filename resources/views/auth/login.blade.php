@@ -10,8 +10,8 @@
             </a> --}}
         </div>
         
-        <h2 class="text-4xl font-bold text-white mb-2 font-display">Welcome back</h2>
-        {{-- <p class="text-gray-400">Don't have an account? <a href="{{ route('register') }}" class="text-amu-primary hover:text-amu-primaryHover transition">Sign up</a></p> --}}
+        <h2 class="text-4xl font-bold text-white mb-2 font-display">{{ __('Welcome back') }}</h2>
+        {{-- <p class="text-gray-400">{{ __("Don't have an account?") }} <a href="{{ route('register') }}" class="text-amu-primary hover:text-amu-primaryHover transition">{{ __('Sign up') }}</a></p> --}}
     </div>
 
     <!-- Session Status -->
@@ -22,14 +22,14 @@
 
         <!-- Email Address -->
         <div>
-            <input id="email" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" placeholder="Email" 
+            <input id="email" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" placeholder="{{ __('Email') }}" 
                    class="w-full bg-amu-input border-transparent focus:border-amu-primary focus:ring-0 rounded-lg px-4 py-3 text-white placeholder-gray-500 transition-colors">
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
         <!-- Password -->
         <div class="relative">
-            <input id="password" type="password" name="password" required autocomplete="current-password" placeholder="Enter your password"
+            <input id="password" type="password" name="password" required autocomplete="current-password" placeholder="{{ __('Enter your password') }}"
                    class="w-full bg-amu-input border-transparent focus:border-amu-primary focus:ring-0 rounded-lg px-4 py-3 text-white placeholder-gray-500 transition-colors">
             <button type="button" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 hover:text-gray-300">
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

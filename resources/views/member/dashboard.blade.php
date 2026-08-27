@@ -9,14 +9,14 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <!-- Welcome Header -->
             <div class="mb-8 animate-fade-in">
-                <h1 class="text-3xl font-bold text-crextio-text font-display">Welcome, {{ auth()->user()->name }}!</h1>
-                <p class="text-gray-600 mt-1">Track your contributions and loans in one place</p>
+                <h1 class="text-3xl font-bold text-crextio-text font-display">{{ __('Welcome back') }}, {{ auth()->user()->name }}!</h1>
+                <p class="text-gray-600 mt-1">{{ __('Track your saving, Invest better') }}</p>
             </div>
 
             <!-- Statistics Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
                 <!-- Total Contributions -->
-                <div class="bg-white rounded-xl shadow-soft p-6 animate-slide-up">
+                <div class="bg-white rounded-xl shadow-soft p-6 animate-slide-up border border-gray-100">
                     <div class="flex items-center justify-between mb-2">
                         <div class="p-3 bg-blue-100 rounded-lg">
                             <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -24,27 +24,13 @@
                             </svg>
                         </div>
                     </div>
-                    <p class="text-sm text-gray-600">Total Contributions</p>
+                    <p class="text-sm text-gray-600">{{ __('Total Contributions') }}</p>
                     <p class="text-2xl font-bold text-gray-900">TZS {{ number_format($totalContributions, 0) }}</p>
-                    <p class="text-xs text-gray-500 mt-1">All time</p>
+                    <p class="text-xs text-gray-500 mt-1">{{ __('This Month') }}: TZS {{ number_format($thisMonthContributions, 0) }}</p>
                 </div>
 
-                <!-- This Month -->
-                <div class="bg-white rounded-xl shadow-soft p-6 animate-slide-up" style="animation-delay: 0.1s;">
-                    <div class="flex items-center justify-between mb-2">
-                        <div class="p-3 bg-green-100 rounded-lg">
-                            <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                        </div>
-                    </div>
-                    <p class="text-sm text-gray-600">This Month</p>
-                    <p class="text-2xl font-bold text-gray-900">TZS {{ number_format($thisMonthContributions, 0) }}</p>
-                    <p class="text-xs text-gray-500 mt-1">{{ now()->format('F Y') }}</p>
-                </div>
-
-                <!-- Active Loans -->
-                <div class="bg-white rounded-xl shadow-soft p-6 animate-slide-up" style="animation-delay: 0.2s;">
+                <!-- Total Borrowed -->
+                <div class="bg-white rounded-xl shadow-soft p-6 animate-slide-up border border-gray-100" style="animation-delay: 0.1s;">
                     <div class="flex items-center justify-between mb-2">
                         <div class="p-3 bg-purple-100 rounded-lg">
                             <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -52,15 +38,43 @@
                             </svg>
                         </div>
                     </div>
-                    <p class="text-sm text-gray-600">Total Loans</p>
+                    <p class="text-sm text-gray-600">{{ __('Total Borrowed') }}</p>
                     <p class="text-2xl font-bold text-gray-900">TZS {{ number_format($totalLoanAmount, 0) }}</p>
-                    <p class="text-xs text-gray-500 mt-1">{{ $activeLoans }} active</p>
+                    <p class="text-xs text-gray-500 mt-1">{{ $activeLoans }} {{ __('Active Loans') }}</p>
+                </div>
+
+                <!-- Total Repaid -->
+                <div class="bg-white rounded-xl shadow-soft p-6 animate-slide-up border border-gray-100" style="animation-delay: 0.2s;">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="p-3 bg-emerald-100 rounded-lg">
+                            <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-600">{{ __('Total Repaid') }}</p>
+                    <p class="text-2xl font-bold text-emerald-700">TZS {{ number_format($totalLoanRepaid ?? 0, 0) }}</p>
+                    <p class="text-xs text-emerald-600 mt-1">{{ __('Paid') }}</p>
+                </div>
+
+                <!-- Outstanding Debt -->
+                <div class="bg-white rounded-xl shadow-soft p-6 animate-slide-up border border-gray-100" style="animation-delay: 0.3s;">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="p-3 bg-amber-100 rounded-lg">
+                            <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-600">{{ __('Outstanding Balance') }}</p>
+                    <p class="text-2xl font-bold text-indigo-900">TZS {{ number_format($outstandingLoanBalance ?? 0, 0) }}</p>
+                    <p class="text-xs text-indigo-600 mt-1">{{ __('Remaining Balance') }}</p>
                 </div>
             </div>
 
             <!-- Contribution Trend Chart -->
-            <div class="bg-white rounded-xl shadow-soft p-6 mb-8 animate-slide-up" style="animation-delay: 0.3s;">
-                <h3 class="text-lg font-bold text-gray-900 mb-4">My Contribution Trend (Last 6 Months)</h3>
+            <div class="bg-white rounded-xl shadow-soft p-6 mb-8 animate-slide-up border border-gray-100" style="animation-delay: 0.35s;">
+                <h3 class="text-lg font-bold text-gray-900 mb-4 font-display">{{ __('My Contribution Trend (Last 6 Months)') }}</h3>
                 <div class="h-64">
                     <canvas id="memberContributionsChart"></canvas>
                 </div>
@@ -69,10 +83,10 @@
             <!-- Recent Activity Grid -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
                 <!-- Recent Contributions -->
-                <div class="bg-white rounded-xl shadow-soft p-6 animate-slide-up" style="animation-delay: 0.4s;">
+                <div class="bg-white rounded-xl shadow-soft p-6 animate-slide-up border border-gray-100" style="animation-delay: 0.4s;">
                     <div class="flex items-center justify-between mb-4">
-                        <h3 class="text-lg font-bold text-gray-900">Recent Contributions</h3>
-                        <a href="{{ route('member.contributions') }}" class="text-sm text-blue-600 hover:text-blue-800">View All →</a>
+                        <h3 class="text-lg font-bold text-gray-900 font-display">{{ __('Recent Contributions') }}</h3>
+                        <a href="{{ route('member.contributions') }}" class="text-sm text-blue-600 hover:text-blue-800 font-medium">{{ __('View All') }} →</a>
                     </div>
                     <div class="space-y-3">
                         @forelse($contributions as $contribution)
@@ -84,30 +98,47 @@
                             <p class="text-sm font-bold text-gray-900">TZS {{ number_format($contribution->amount, 0) }}</p>
                         </div>
                         @empty
-                        <p class="text-sm text-gray-500 text-center py-4">No contributions yet</p>
+                        <p class="text-sm text-gray-500 text-center py-4">{{ __('No contributions yet') }}</p>
                         @endforelse
                     </div>
                 </div>
 
                 <!-- My Loans -->
-                <div class="bg-white rounded-xl shadow-soft p-6 animate-slide-up" style="animation-delay: 0.5s;">
+                <div class="bg-white rounded-xl shadow-soft p-6 animate-slide-up border border-gray-100" style="animation-delay: 0.45s;">
                     <div class="flex items-center justify-between mb-4">
-                        <h3 class="text-lg font-bold text-gray-900">My Loans</h3>
-                        <a href="{{ route('loans.index') }}" class="text-sm text-blue-600 hover:text-blue-800">View All →</a>
+                        <h3 class="text-lg font-bold text-gray-900 font-display">{{ __('My Loans') }}</h3>
+                        <a href="{{ route('loans.index') }}" class="text-sm text-blue-600 hover:text-blue-800 font-medium">{{ __('View All') }} →</a>
                     </div>
                     <div class="space-y-3">
                         @forelse($loans as $loan)
-                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                            <div>
-                                <p class="text-sm font-semibold text-gray-900">TZS {{ number_format($loan->amount, 0) }}</p>
-                                <p class="text-xs text-gray-500">{{ $loan->created_at->format('M d, Y') }}</p>
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100/75 transition-colors">
+                            <div class="flex-1 mr-3">
+                                <div class="flex items-center gap-2">
+                                    <p class="text-sm font-bold text-gray-900">TZS {{ number_format($loan->amount, 0) }}</p>
+                                    <span class="text-xs text-gray-400 font-mono">#{{ $loan->id }}</span>
+                                </div>
+                                <div class="flex items-center gap-2 mt-1">
+                                    <span class="text-xs px-2 py-0.5 rounded-full {{ $loan->getStatusBadgeColor() }}">
+                                        {{ $loan->getStatusText() }}
+                                    </span>
+                                    @if($loan->isPaid())
+                                    <span class="text-xs text-gray-500">{{ __('Balance') }}: TZS {{ number_format($loan->remaining_balance, 0) }}</span>
+                                    @endif
+                                </div>
                             </div>
-                            <span class="text-xs px-2 py-1 rounded-full {{ $loan->getStatusBadgeColor() }}">
-                                {{ $loan->getStatusText() }}
-                            </span>
+                            <div class="flex items-center gap-2">
+                                @if($loan->isPaid() && !$loan->isFullyRepaid())
+                                <a href="{{ route('loans.repay', $loan) }}" class="px-2.5 py-1 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold rounded-lg transition-colors">
+                                    {{ __('Repay') }}
+                                </a>
+                                @endif
+                                <a href="{{ route('loans.show', $loan) }}" class="px-2.5 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-semibold rounded-lg transition-colors">
+                                    {{ __('Details') }}
+                                </a>
+                            </div>
                         </div>
                         @empty
-                        <p class="text-sm text-gray-500 text-center py-4">No loan applications</p>
+                        <p class="text-sm text-gray-500 text-center py-4">{{ __('No loan applications') }}</p>
                         @endforelse
                     </div>
                 </div>
@@ -115,7 +146,7 @@
 
             <!-- Quick Actions -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <a href="{{ route('contributions.index') }}" class="bg-white rounded-xl shadow-soft p-6 hover:shadow-md transition-all animate-slide-up" style="animation-delay: 0.6s;">
+                <a href="{{ route('contributions.index') }}" class="bg-white rounded-xl shadow-soft p-6 hover:shadow-md transition-all animate-slide-up border border-gray-100" style="animation-delay: 0.5s;">
                     <div class="flex items-center justify-between mb-4">
                         <div class="p-3 bg-blue-100 rounded-lg">
                             <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -123,11 +154,23 @@
                             </svg>
                         </div>
                     </div>
-                    <h3 class="text-lg font-semibold text-gray-900">View All Contributions</h3>
-                    <p class="text-sm text-gray-500 mt-1">Complete contribution history</p>
+                    <h3 class="text-lg font-semibold text-gray-900">{{ __('View Contributions') }}</h3>
+                    <p class="text-sm text-gray-500 mt-1">{{ __('Complete contribution history') }}</p>
                 </a>
 
-                <a href="{{ route('loans.create') }}" class="bg-white rounded-xl shadow-soft p-6 hover:shadow-md transition-all animate-slide-up" style="animation-delay: 0.7s;">
+                <a href="{{ route('loan-repayments.index') }}" class="bg-white rounded-xl shadow-soft p-6 hover:shadow-md transition-all animate-slide-up border border-gray-100" style="animation-delay: 0.55s;">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="p-3 bg-emerald-100 rounded-lg">
+                            <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900">{{ __('Repayments Log') }}</h3>
+                    <p class="text-sm text-gray-500 mt-1">{{ __('Track all loan payments made') }}</p>
+                </a>
+
+                <a href="{{ route('loans.create') }}" class="bg-white rounded-xl shadow-soft p-6 hover:shadow-md transition-all animate-slide-up border border-gray-100" style="animation-delay: 0.6s;">
                     <div class="flex items-center justify-between mb-4">
                         <div class="p-3 bg-purple-100 rounded-lg">
                             <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -135,11 +178,11 @@
                             </svg>
                         </div>
                     </div>
-                    <h3 class="text-lg font-semibold text-gray-900">Request Loan</h3>
-                    <p class="text-sm text-gray-500 mt-1">Submit new loan application</p>
+                    <h3 class="text-lg font-semibold text-gray-900">{{ __('Request Loan') }}</h3>
+                    <p class="text-sm text-gray-500 mt-1">{{ __('Submit new loan application') }}</p>
                 </a>
 
-                <a href="{{ route('member.statement') }}" class="bg-white rounded-xl shadow-soft p-6 hover:shadow-md transition-all animate-slide-up" style="animation-delay: 0.8s;">
+                <a href="{{ route('member.statement') }}" class="bg-white rounded-xl shadow-soft p-6 hover:shadow-md transition-all animate-slide-up border border-gray-100" style="animation-delay: 0.65s;">
                     <div class="flex items-center justify-between mb-4">
                         <div class="p-3 bg-green-100 rounded-lg">
                             <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -147,8 +190,8 @@
                             </svg>
                         </div>
                     </div>
-                    <h3 class="text-lg font-semibold text-gray-900">Download Statement</h3>
-                    <p class="text-sm text-gray-500 mt-1">Get your financial statement (PDF)</p>
+                    <h3 class="text-lg font-semibold text-gray-900">{{ __('Export Report as PDF') }}</h3>
+                    <p class="text-sm text-gray-500 mt-1">{{ __('Generated detailed financial reports for your specified period.') }}</p>
                 </a>
             </div>
         </div>

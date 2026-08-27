@@ -10,8 +10,8 @@
             <!-- Welcome Header -->
             <div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 animate-fade-in">
                 <div>
-                    <h1 class="text-3xl font-bold text-crextio-text font-display">Welcome back, {{ Auth::user()->name }}!</h1>
-                    <p class="text-gray-600 mt-1">Here's an overview of your team's performance</p>
+                    <h1 class="text-3xl font-bold text-crextio-text font-display">{{ __('Welcome back') }}, {{ Auth::user()->name }}!</h1>
+                    <p class="text-gray-600 mt-1">{{ __("Here's an overview of your team's performance") }}</p>
                 </div>
                 
                 <div class="flex flex-wrap gap-3">
@@ -19,13 +19,13 @@
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                         </svg>
-                        Record Social
+                        {{ __('Record Social') }}
                     </a>
                     <a href="{{ route('contributions.create', ['contribution_type' => 'share']) }}" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-lg transition-all shadow-sm flex items-center">
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                         </svg>
-                        Record Share
+                        {{ __('Record Share') }}
                     </a>
                 </div>
             </div>
@@ -40,11 +40,11 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
                             </svg>
                         </div>
-                        <span class="text-xs font-medium text-blue-600 bg-blue-100 px-2 py-1 rounded-full">Team</span>
+                        <span class="text-xs font-medium text-blue-600 bg-blue-100 px-2 py-1 rounded-full">{{ __('People') }}</span>
                     </div>
-                    <h3 class="text-sm font-medium text-gray-600 mb-1">Total Members</h3>
+                    <h3 class="text-sm font-medium text-gray-600 mb-1">{{ __('Total Members') }}</h3>
                     <p class="text-2xl font-bold text-gray-900">{{ number_format($totalMembers) }}</p>
-                    <p class="text-xs text-gray-500 mt-2">Active members</p>
+                    <p class="text-xs text-gray-500 mt-2">{{ __('Active Members') }}</p>
                 </div>
 
                 <!-- Total Contributions -->
@@ -55,11 +55,11 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
                             </svg>
                         </div>
-                        <span class="text-xs font-medium text-green-600 bg-green-100 px-2 py-1 rounded-full">Total</span>
+                        <span class="text-xs font-medium text-green-600 bg-green-100 px-2 py-1 rounded-full">{{ __('Total') }}</span>
                     </div>
-                    <h3 class="text-sm font-medium text-gray-600 mb-1">Total Contributions</h3>
+                    <h3 class="text-sm font-medium text-gray-600 mb-1">{{ __('Total Contributions') }}</h3>
                     <p class="text-2xl font-bold text-gray-900">TZS {{ number_format($totalContributions) }}</p>
-                    <p class="text-xs text-gray-500 mt-2">All time</p>
+                    <p class="text-xs text-gray-500 mt-2">{{ __('All time') }}</p>
                 </div>
 
                 <!-- Recent Transactions -->
@@ -70,11 +70,11 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                             </svg>
                         </div>
-                        <span class="text-xs font-medium text-purple-600 bg-purple-100 px-2 py-1 rounded-full">Recent</span>
+                        <span class="text-xs font-medium text-purple-600 bg-purple-100 px-2 py-1 rounded-full">{{ __('Transactions') }}</span>
                     </div>
-                    <h3 class="text-sm font-medium text-gray-600 mb-1">Recent Transactions</h3>
+                    <h3 class="text-sm font-medium text-gray-600 mb-1">{{ __('Transactions') }}</h3>
                     <p class="text-2xl font-bold text-gray-900">{{ $recentTransactions->count() }}</p>
-                    <p class="text-xs text-gray-500 mt-2">Last 10 transactions</p>
+                    <p class="text-xs text-gray-500 mt-2">{{ __('Transaction History') }}</p>
                 </div>
 
                 <!-- This Month -->
@@ -85,17 +85,17 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
                             </svg>
                         </div>
-                        <span class="text-xs font-medium text-yellow-600 bg-yellow-100 px-2 py-1 rounded-full">{{ date('F') }}</span>
+                        <span class="text-xs font-medium text-yellow-600 bg-yellow-100 px-2 py-1 rounded-full">{{ __('This Month') }}</span>
                     </div>
-                    <h3 class="text-sm font-medium text-gray-600 mb-1">This Month</h3>
+                    <h3 class="text-sm font-medium text-gray-600 mb-1">{{ __('This Month') }}</h3>
                     <p class="text-2xl font-bold text-gray-900">TZS {{ number_format($monthlyContributionsFull[date('n')] ?? 0) }}</p>
-                    <p class="text-xs text-gray-500 mt-2">Monthly contributions</p>
+                    <p class="text-xs text-gray-500 mt-2">{{ __('Total Contributions') }}</p>
                 </div>
             </div>
 
             <!-- Quick Actions -->
             <div class="bg-white rounded-xl shadow-soft p-6 mb-8 animate-slide-up" style="animation-delay: 0.4s;">
-                <h3 class="text-lg font-semibold text-gray-900 mb-4 font-display">Quick Actions</h3>
+                <h3 class="text-lg font-semibold text-gray-900 mb-4 font-display">{{ __('Actions') }}</h3>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <a href="{{ route('members.create') }}" class="flex items-center p-4 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors duration-300 group">
                         <div class="p-2 bg-blue-500 rounded-lg mr-3 group-hover:scale-110 transition-transform">
@@ -103,7 +103,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
                             </svg>
                         </div>
-                        <span class="text-sm font-medium text-gray-900">Add Member</span>
+                        <span class="text-sm font-medium text-gray-900">{{ __('Add New Member') }}</span>
                     </a>
 
                     <a href="{{ route('suggested-members.create') }}" class="flex items-center p-4 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors duration-300 group">
@@ -112,7 +112,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
                             </svg>
                         </div>
-                        <span class="text-sm font-medium text-gray-900">Suggest Member</span>
+                        <span class="text-sm font-medium text-gray-900">{{ __('Members') }}</span>
                     </a>
 
                     <a href="{{ route('transactions.create') }}" class="flex items-center p-4 bg-green-50 hover:bg-green-100 rounded-lg transition-colors duration-300 group">
@@ -121,7 +121,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
                             </svg>
                         </div>
-                        <span class="text-sm font-medium text-gray-900">Add Transaction</span>
+                        <span class="text-sm font-medium text-gray-900">{{ __('New Transaction') }}</span>
                     </a>
                 </div>
             </div>

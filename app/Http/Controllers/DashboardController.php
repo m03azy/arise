@@ -75,7 +75,11 @@ class DashboardController extends Controller
         // Retrieve monthly contributions for current year
         $monthlyQuery = Transaction::query();
         $applyFilter($monthlyQuery, 'transaction');
-        $monthlyContributions = $monthlyQuery->selectRaw('MONTH(created_at) as month, SUM(amount) as total')
+        $monthExpression = \Illuminate\Support\Facades\DB::getDriverName() === 'sqlite'
+            ? "cast(strftime('%m', created_at) as integer) as month, SUM(amount) as total"
+            : "MONTH(created_at) as month, SUM(amount) as total";
+
+        $monthlyContributions = $monthlyQuery->selectRaw($monthExpression)
             ->whereYear('created_at', date('Y'))
             ->groupBy('month')
             ->orderBy('month')

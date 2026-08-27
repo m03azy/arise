@@ -16,7 +16,7 @@
                     <svg class="w-5 h-5 mr-2 group-hover:rotate-90 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                     </svg>
-                    Issue Penalty
+                    {{ __('Issue Penalty') }}
                 </a>
             </div>
 
@@ -34,12 +34,12 @@
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-crextio-text text-white">
-                                <th class="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em]">Member</th>
-                                <th class="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em]">Reason</th>
-                                <th class="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em]">Amount</th>
-                                <th class="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em]">Status</th>
-                                <th class="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em]">Issued By</th>
-                                <th class="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-right">Actions</th>
+                                <th class="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em]">{{ __('Members') }}</th>
+                                <th class="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em]">{{ __('Reason') }}</th>
+                                <th class="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em]">{{ __('Amount') }}</th>
+                                <th class="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em]">{{ __('Status') }}</th>
+                                <th class="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em]">{{ __('Issued By') }}</th>
+                                <th class="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-right">{{ __('Actions') }}</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100/50">

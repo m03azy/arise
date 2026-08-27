@@ -46,6 +46,22 @@ class User extends Authenticatable
     }
 
     /**
+     * Get all loans requested by this user.
+     */
+    public function loans()
+    {
+        return $this->hasMany(Loan::class);
+    }
+
+    /**
+     * Get all loan repayments made by this user.
+     */
+    public function loanRepayments()
+    {
+        return $this->hasMany(LoanRepayment::class);
+    }
+
+    /**
      * Check if user is a leader.
      */
     public function isLeader()

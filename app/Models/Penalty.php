@@ -8,10 +8,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Penalty extends Model
 {
     protected $fillable = [
+        'loan_id',
+        'user_id',
         'member_id',
         'amount',
         'reason',
         'status',
+        'penalty_cycle',
         'issued_by',
         'paid_at',
         'transaction_id',
@@ -20,7 +23,18 @@ class Penalty extends Model
     protected $casts = [
         'amount' => 'decimal:2',
         'paid_at' => 'datetime',
+        'penalty_cycle' => 'integer',
     ];
+
+    public function loan(): BelongsTo
+    {
+        return $this->belongsTo(Loan::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function member(): BelongsTo
     {
@@ -40,5 +54,10 @@ class Penalty extends Model
     public function isPaid(): bool
     {
         return $this->status === 'paid';
+    }
+
+    public function getFormattedAmountAttribute(): string
+    {
+        return 'TZS ' . number_format($this->amount, 0);
     }
 }

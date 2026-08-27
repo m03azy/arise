@@ -10,6 +10,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\MessageSend;
 use App\Http\Controllers\LoanController;
+use App\Http\Controllers\LoanRepaymentController;
 use App\Http\Controllers\SuggestedMemberController;
 use App\Http\Controllers\RegionsController;
 use App\Http\Controllers\ExportController;
@@ -18,10 +19,14 @@ use App\Http\Controllers\MemberDashboardController;
 use App\Http\Controllers\UserManagementController;
 use App\Http\Controllers\RegionalContextController;
 use App\Http\Controllers\PenaltyController;
+use App\Http\Controllers\LocaleController;
 
 Route::get('/', function () {
     return redirect()->route('login');
 });
+
+Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
+Route::post('/locale/{locale}', [LocaleController::class, 'switch'])->name('locale.switch.post');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');
 
@@ -63,6 +68,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/loans/{loan}', [LoanController::class, 'show'])->middleware('role:user,leader,top-leader,admin')->name('loans.show');
     Route::patch('/loans/{loan}/confirm', [LoanController::class, 'confirm'])->middleware('role:leader,top-leader,admin')->name('loans.confirm');
     Route::patch('/loans/{loan}/mark-paid', [LoanController::class, 'markAsPaid'])->middleware('role:top-leader,admin,treasurer,regional-treasurer')->name('loans.markAsPaid');
+    Route::get('/loans/{loan}/repay', [LoanRepaymentController::class, 'create'])->middleware('role:user,leader,top-leader,admin,treasurer,regional-treasurer')->name('loans.repay');
+    Route::post('/loans/{loan}/repay', [LoanRepaymentController::class, 'store'])->middleware('role:user,leader,top-leader,admin,treasurer,regional-treasurer')->name('loans.repay.store');
+    Route::get('/loan-repayments', [LoanRepaymentController::class, 'index'])->middleware('role:user,leader,top-leader,admin,treasurer,regional-treasurer')->name('loan-repayments.index');
+    Route::delete('/loan-repayments/{repayment}', [LoanRepaymentController::class, 'destroy'])->middleware('role:top-leader,admin,treasurer')->name('loan-repayments.destroy');
 
     // Regions management (top-leaders only)
     Route::get('/regions', [RegionsController::class, 'index'])->middleware('role:top-leader,admin')->name('regions.index');

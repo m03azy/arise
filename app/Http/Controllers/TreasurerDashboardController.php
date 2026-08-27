@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Contribution;
 use App\Models\Transaction;
 use App\Models\Loan;
+use App\Models\LoanRepayment;
 use App\Models\Member;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -77,6 +78,14 @@ class TreasurerDashboardController extends Controller
                 $filterLoans($q);
             })
             ->sum('payment_amount');
+
+        $totalRepayments = LoanRepayment::where('status', 'completed')
+            ->where(function($q) use ($filterLoans) {
+                $filterLoans($q);
+            })
+            ->sum('amount');
+
+        $remainingLoanPortfolio = max(0, $disbursedLoans - $totalRepayments);
         
         $totalMembers = Member::where(function($q) use ($filterMembers) {
             $filterMembers($q);
@@ -149,6 +158,8 @@ class TreasurerDashboardController extends Controller
             'monthlyContributions',
             'outstandingLoans',
             'disbursedLoans',
+            'totalRepayments',
+            'remainingLoanPortfolio',
             'totalMembers',
             'activeMembers',
             'recentContributions',

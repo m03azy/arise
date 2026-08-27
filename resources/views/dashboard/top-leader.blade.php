@@ -10,8 +10,8 @@
             <!-- Welcome Header -->
             <div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 animate-fade-in">
                 <div>
-                    <h1 class="text-3xl font-bold text-crextio-text font-display">Welcome back, {{ Auth::user()->name }}!</h1>
-                    <p class="text-gray-600 mt-1">Here's a comprehensive overview of your organization</p>
+                    <h1 class="text-3xl font-bold text-crextio-text font-display">{{ __('Welcome back') }}, {{ Auth::user()->name }}!</h1>
+                    <p class="text-gray-600 mt-1">{{ __('Live Financial Overview') }}</p>
                 </div>
                 
                 <div class="flex flex-wrap gap-3">
@@ -19,13 +19,13 @@
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                         </svg>
-                        Record Social
+                        {{ __('Record Social') }}
                     </a>
                     <a href="{{ route('contributions.create', ['contribution_type' => 'share']) }}" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-lg transition-all shadow-sm flex items-center">
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                         </svg>
-                        Record Share
+                        {{ __('Record Share') }}
                     </a>
                 </div>
             </div>
@@ -40,11 +40,11 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
                             </svg>
                         </div>
-                        <span class="text-xs font-medium text-blue-600 bg-blue-100 px-2 py-1 rounded-full">{{ $activeMembers }} Active</span>
+                        <span class="text-xs font-medium text-blue-600 bg-blue-100 px-2 py-1 rounded-full">{{ $activeMembers }} {{ __('Active') }}</span>
                     </div>
-                    <h3 class="text-sm font-medium text-gray-600 mb-1">Total Members</h3>
+                    <h3 class="text-sm font-medium text-gray-600 mb-1">{{ __('Total Members') }}</h3>
                     <p class="text-2xl font-bold text-gray-900">{{ number_format($totalMembers) }}</p>
-                    <p class="text-xs text-gray-500 mt-2">+{{ $newMembersThisMonth }} this month</p>
+                    <p class="text-xs text-gray-500 mt-2">+{{ $newMembersThisMonth }} {{ __('This Month') }}</p>
                 </div>
 
                 <!-- Total Contributions -->
@@ -55,11 +55,11 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
                             </svg>
                         </div>
-                        <span class="text-xs font-medium text-green-600 bg-green-100 px-2 py-1 rounded-full">{{ $totalTransactions }} Txns</span>
+                        <span class="text-xs font-medium text-green-600 bg-green-100 px-2 py-1 rounded-full">{{ $totalTransactions }} {{ __('Transactions') }}</span>
                     </div>
-                    <h3 class="text-sm font-medium text-gray-600 mb-1">Total Contributions</h3>
+                    <h3 class="text-sm font-medium text-gray-600 mb-1">{{ __('Total Contributions') }}</h3>
                     <p class="text-2xl font-bold text-gray-900">TZS {{ number_format($totalContributions) }}</p>
-                    <p class="text-xs text-gray-500 mt-2">Avg: TZS {{ number_format($averageContribution) }}</p>
+                    <p class="text-xs text-gray-500 mt-2">{{ __('All time') }}</p>
                 </div>
 
                 <!-- This Month -->
@@ -70,17 +70,10 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
                             </svg>
                         </div>
-                        <span class="text-xs font-medium text-yellow-600 bg-yellow-100 px-2 py-1 rounded-full">{{ date('F') }}</span>
+                        <span class="text-xs font-medium text-yellow-600 bg-yellow-100 px-2 py-1 rounded-full">{{ __('This Month') }}</span>
                     </div>
-                    <h3 class="text-sm font-medium text-gray-600 mb-1">This Month</h3>
+                    <h3 class="text-sm font-medium text-gray-600 mb-1">{{ __('This Month') }}</h3>
                     <p class="text-2xl font-bold text-gray-900">TZS {{ number_format($monthlyContributionsFull[date('n')] ?? 0) }}</p>
-                    @php
-                        $lastMonth = $monthlyContributionsFull[date('n') - 1] ?? 0;
-                        $growth = $lastMonth > 0 ? (($monthlyContributionsFull[date('n')] - $lastMonth) / $lastMonth * 100) : 0;
-                    @endphp
-                    <p class="text-xs {{ $growth >= 0 ? 'text-green-600' : 'text-red-600' }} mt-2">
-                        {{ $growth >= 0 ? '+' : '' }}{{ number_format($growth, 1) }}% from last month
-                    </p>
                 </div>
 
                 <!-- Pending Suggestions -->
@@ -95,12 +88,12 @@
                             $pendingCount = \App\Models\SuggestedMember::suggested()->count();
                         @endphp
                         @if($pendingCount > 0)
-                            <span class="text-xs font-medium text-red-600 bg-red-100 px-2 py-1 rounded-full">Action Needed</span>
+                            <span class="text-xs font-medium text-red-600 bg-red-100 px-2 py-1 rounded-full">{{ __('Pending') }}</span>
                         @endif
                     </div>
-                    <h3 class="text-sm font-medium text-gray-600 mb-1">Pending Suggestions</h3>
+                    <h3 class="text-sm font-medium text-gray-600 mb-1">{{ __('Members') }}</h3>
                     <p class="text-2xl font-bold text-gray-900">{{ $pendingCount }}</p>
-                    <p class="text-xs text-gray-500 mt-2">Awaiting review</p>
+                    <p class="text-xs text-gray-500 mt-2">{{ __('Pending') }}</p>
                 </div>
             </div>
 
@@ -115,13 +108,13 @@
                             </svg>
                         </div>
                         @if($pendingLoansCount > 0)
-                            <span class="text-xs font-medium text-red-600 bg-red-100 px-2 py-1 rounded-full">Action Needed</span>
+                            <span class="text-xs font-medium text-red-600 bg-red-100 px-2 py-1 rounded-full">{{ __('Pending') }}</span>
                         @endif
                     </div>
-                    <h3 class="text-sm font-medium text-gray-600 mb-1">Pending Loans</h3>
+                    <h3 class="text-sm font-medium text-gray-600 mb-1">{{ __('Pending Loans') }}</h3>
                     <p class="text-2xl font-bold text-gray-900">{{ $pendingLoansCount }}</p>
                     <p class="text-xs text-gray-500 mt-2">
-                        <a href="{{ route('loans.pending') }}" class="text-orange-600 hover:text-orange-800">View all →</a>
+                        <a href="{{ route('loans.pending') }}" class="text-orange-600 hover:text-orange-800">{{ __('View All') }} →</a>
                     </p>
                 </div>
             </div>
@@ -130,8 +123,8 @@
             @if($pendingLoansCount > 0)
             <div class="bg-white rounded-xl shadow-soft p-6 mb-8 animate-slide-up" style="animation-delay: 0.38s;">
                 <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-lg font-semibold text-gray-900 font-display">Pending Loan Requests</h3>
-                    <a href="{{ route('loans.pending') }}" class="text-sm text-orange-600 hover:text-orange-800 font-medium">View All →</a>
+                    <h3 class="text-lg font-semibold text-gray-900 font-display">{{ __('Pending Loan Requests') }}</h3>
+                    <a href="{{ route('loans.pending') }}" class="text-sm text-orange-600 hover:text-orange-800 font-medium">{{ __('View All') }} →</a>
                 </div>
                 <div class="space-y-3">
                     @foreach($pendingLoans as $loan)

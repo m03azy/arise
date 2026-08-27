@@ -8,8 +8,8 @@
             </a>
         </div>
         
-        <h2 class="text-4xl font-bold text-white mb-2 font-display">Create an account</h2>
-        <p class="text-gray-400">Already have an account? <a href="{{ route('login') }}" class="text-amu-primary hover:text-amu-primaryHover transition">Log in</a></p>
+        <h2 class="text-4xl font-bold text-white mb-2 font-display">{{ __('Create an account') }}</h2>
+        <p class="text-gray-400">{{ __('Already have an account?') }} <a href="{{ route('login') }}" class="text-amu-primary hover:text-amu-primaryHover transition">{{ __('Log in') }}</a></p>
     </div>
 
     <form method="POST" action="{{ route('register') }}" class="space-y-5">
@@ -18,32 +18,32 @@
         <!-- Name -->
         <div class="grid grid-cols-2 gap-4">
             <div>
-                <input id="name" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" placeholder="First name"
+                <input id="name" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" placeholder="{{ __('First name') }}"
                        class="w-full bg-amu-input border-transparent focus:border-amu-primary focus:ring-0 rounded-lg px-4 py-3 text-white placeholder-gray-500 transition-colors">
                 <x-input-error :messages="$errors->get('name')" class="mt-2" />
             </div>
             <div>
-                <input type="text" placeholder="Last name" class="w-full bg-amu-input border-transparent focus:border-amu-primary focus:ring-0 rounded-lg px-4 py-3 text-white placeholder-gray-500 transition-colors">
+                <input type="text" placeholder="{{ __('Last name') }}" class="w-full bg-amu-input border-transparent focus:border-amu-primary focus:ring-0 rounded-lg px-4 py-3 text-white placeholder-gray-500 transition-colors">
             </div>
         </div>
 
         <!-- Email Address -->
         <div>
-            <input id="email" type="email" name="email" :value="old('email')" required autocomplete="username" placeholder="Email"
+            <input id="email" type="email" name="email" :value="old('email')" required autocomplete="username" placeholder="{{ __('Email') }}"
                    class="w-full bg-amu-input border-transparent focus:border-amu-primary focus:ring-0 rounded-lg px-4 py-3 text-white placeholder-gray-500 transition-colors">
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
         <!-- Phone Number -->
         <div>
-            <input id="phone" type="tel" name="phone" :value="old('phone')" required autocomplete="tel" placeholder="Phone Number"
+            <input id="phone" type="tel" name="phone" :value="old('phone')" required autocomplete="tel" placeholder="{{ __('Phone Number') }}"
                    class="w-full bg-amu-input border-transparent focus:border-amu-primary focus:ring-0 rounded-lg px-4 py-3 text-white placeholder-gray-500 transition-colors">
             <x-input-error :messages="$errors->get('phone')" class="mt-2" />
         </div>
 
         <!-- Password -->
         <div class="relative">
-            <input id="password" type="password" name="password" required autocomplete="new-password" placeholder="Enter your password"
+            <input id="password" type="password" name="password" required autocomplete="new-password" placeholder="{{ __('Enter your password') }}"
                    class="w-full bg-amu-input border-transparent focus:border-amu-primary focus:ring-0 rounded-lg px-4 py-3 text-white placeholder-gray-500 transition-colors">
             <button type="button" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 hover:text-gray-300">
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -56,7 +56,7 @@
 
         <!-- Confirm Password -->
         <div class="relative">
-            <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password" placeholder="Confirm your password"
+            <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password" placeholder="{{ __('Confirm your password') }}"
                    class="w-full bg-amu-input border-transparent focus:border-amu-primary focus:ring-0 rounded-lg px-4 py-3 text-white placeholder-gray-500 transition-colors">
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
@@ -68,7 +68,7 @@
         </div>
 
         <button type="submit" class="w-full bg-amu-primary hover:bg-amu-primaryHover text-white font-medium py-3 rounded-lg transition-colors shadow-glow">
-            {{ __('Create account') }}
+            {{ __('Create an account') }}
         </button>
 
         <div class="relative my-6">

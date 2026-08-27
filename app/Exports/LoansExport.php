@@ -11,7 +11,7 @@ class LoansExport implements FromCollection, WithHeadings, WithMapping
 {
     public function collection()
     {
-        $query = Loan::with(['user', 'leaderApprover', 'approver', 'disburser']);
+        $query = Loan::with(['user', 'leaderApprover', 'approver', 'disburser', 'repayments']);
         $user = auth()->user();
 
         if ($user->role === 'regional-treasurer' && $user->region) {
@@ -29,7 +29,7 @@ class LoansExport implements FromCollection, WithHeadings, WithMapping
             'ID',
             'Member Name',
             'Member Email',
-            'Amount (TZS)',
+            'Amount Requested (TZS)',
             'Purpose',
             'Status',
             'Requested Date',
@@ -39,8 +39,11 @@ class LoansExport implements FromCollection, WithHeadings, WithMapping
             'Final Approved Date',
             'Disbursed By',
             'Disbursed Date',
-            'Payment Amount',
-            'Payment Method',
+            'Disbursed Amount (TZS)',
+            'Disbursed Method',
+            'Total Repaid (TZS)',
+            'Remaining Balance (TZS)',
+            'Repayment Progress (%)',
         ];
     }
 
@@ -62,6 +65,9 @@ class LoansExport implements FromCollection, WithHeadings, WithMapping
             $loan->disbursed_at ? $loan->disbursed_at->format('Y-m-d') : 'N/A',
             $loan->payment_amount ?? 'N/A',
             $loan->payment_method ? ucfirst(str_replace('_', ' ', $loan->payment_method)) : 'N/A',
+            $loan->total_paid,
+            $loan->remaining_balance,
+            $loan->repayment_progress_percentage . '%',
         ];
     }
 }

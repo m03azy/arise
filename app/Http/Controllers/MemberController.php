@@ -182,8 +182,10 @@ class MemberController extends Controller
             ->where('contribution_type', 'share')
             ->sum('amount');
             
+        $user = \App\Models\User::where('phone', $member->phone)->first();
+            
         return response()->json([
-            'email' => $member->email,
+            'email' => $user ? $user->email : 'N/A',
             'share_balance' => $shareContributions,
         ]);
     }

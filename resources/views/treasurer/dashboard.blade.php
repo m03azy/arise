@@ -29,14 +29,14 @@
                         <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                         </svg>
-                        Record Social
+                        {{ __('Record Social') }}
                     </a>
                     <a href="{{ route('contributions.create', ['contribution_type' => 'share']) }}" 
                        class="px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-700 hover:from-indigo-700 hover:to-purple-800 text-white text-sm font-bold rounded-xl transition-all shadow-glow hover:scale-105 active:scale-95 flex items-center">
                         <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                         </svg>
-                        Record Share
+                        {{ __('Record Share') }}
                     </a>
                 </div>
             </div>
@@ -45,7 +45,7 @@
                 <!-- Total Contributions Card -->
                 <div class="lg:col-span-2 glass rounded-[2rem] shadow-soft p-8 animate-slide-up bg-gradient-to-br from-white/80 to-blue-50/50 border border-white/40">
                     <div class="flex items-center justify-between mb-8">
-                        <h3 class="text-sm font-bold text-crextio-muted uppercase tracking-[0.2em]">Collective Liquidity</h3>
+                        <h3 class="text-sm font-bold text-crextio-muted uppercase tracking-[0.2em]">{{ __('Collective Liquidity') }}</h3>
                         <div class="p-3 bg-blue-500/10 rounded-2xl text-blue-600">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
@@ -54,7 +54,7 @@
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-8">
                         <div class="group">
-                            <p class="text-xs text-crextio-muted mb-2 uppercase font-semibold">Total Collections</p>
+                            <p class="text-xs text-crextio-muted mb-2 uppercase font-semibold">{{ __('Total Contributions') }}</p>
                             <p class="text-3xl font-black text-crextio-text leading-tight group-hover:text-blue-600 transition-colors">
                                 <span class="text-sm font-normal text-crextio-muted mr-1">TZS</span>{{ number_format($totalContributions, 0) }}
                             </p>
